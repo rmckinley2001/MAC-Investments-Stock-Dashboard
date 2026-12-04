@@ -1,46 +1,57 @@
-MAC INVESTING LLC STOCK DASHBOARD V7.0 Nov 2026
+MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
 
-HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sector Matrix Dashboard Pro - View 2</title>
+    <title>MAC Investments Stock Dashboard - V7.9</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js for the Portfolio Pie Chart -->
+    <!-- Chart.js for the $100K Portfolio Doughnut Chart -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        body { 
-            background-color: #020617; 
-            color: #e2e8f0; 
+        body {
+            background-color: #020617;
+            color: #e2e8f0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
         }
         .shadow-green { box-shadow: 0 0 25px rgba(34, 197, 94, 0.15); border: 2px solid rgba(34, 197, 94, 0.4); }
         .shadow-red { box-shadow: 0 0 25px rgba(239, 68, 68, 0.15); border: 2px solid rgba(239, 68, 68, 0.4); }
         .shadow-yellow { box-shadow: 0 0 25px rgba(234, 179, 8, 0.15); border: 2px solid rgba(234, 179, 8, 0.4); }
-        
+
         .skeleton-shadow { border: 2px dashed rgba(148, 163, 184, 0.3); }
 
         .card-transition { transition: transform 0.3s ease, box-shadow 0.3s ease; }
         .card-transition:hover { transform: translateY(-4px); }
-        
+
         .glow-box {
-            box-shadow: 0 0 30px rgba(6, 182, 212, 0.05);
-            border: 1px solid rgba(30, 41, 59, 0.8);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.06);
+            border: 1px solid rgba(30, 41, 59, 0.85);
         }
     </style>
 </head>
-<body class="p-2 sm:p-4 font-sans antialiased w-full">
-    <div class="w-full mx-auto">
-        <!-- HEADER -->
-        <header class="mb-6 flex flex-col md:flex-row items-center justify-between border-b border-slate-800 pb-4">
-            <div>
+<body class="p-2 sm:p-4 lg:p-6 font-sans antialiased w-full overflow-x-hidden">
+    <div class="w-full max-w-[1920px] mx-auto">
+
+        <!-- =================================================================== -->
+        <!-- 1. DASHBOARD HEADER                                                 -->
+        <!-- =================================================================== -->
+        <header class="mb-6 flex flex-col md:flex-row items-center justify-between border-b border-slate-800 pb-4 gap-4">
+            <div class="text-center md:text-left">
                 <h1 class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-tight">
                     Market Intelligence Matrix
                 </h1>
-                <p class="text-slate-400 text-sm mt-1">Focus View: Fault-Tolerant Prices, Pre-Market & 9EMA/VWAP</p>
+                <p class="text-slate-400 text-xs sm:text-sm mt-1">
+                    V7.9: Pre-Market, Intraday H/L, Volume Profile S&amp;R (POC/VAL/VAH), Gaps, VWAP &amp; MRS+ (15m RTH)
+                </p>
             </div>
-            <div class="flex items-center space-x-6 mt-4 md:mt-0 bg-slate-900 px-4 py-2 rounded-lg border border-slate-700/50">
+            <div class="flex flex-wrap items-center justify-center gap-4 bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-700/50">
                 <span id="progressText" class="text-sm font-semibold text-cyan-400 animate-pulse">Initializing Queue...</span>
                 <label class="flex items-center space-x-2 cursor-pointer group">
                     <input type="checkbox" id="autoRefresh" class="form-checkbox rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500 focus:ring-offset-slate-900 transition duration-150 ease-in-out">
@@ -49,73 +60,265 @@ HTML
             </div>
         </header>
 
-        <!-- PORTFOLIO ALLOCATION SECTION -->
-        <div class="mb-12 bg-slate-900/60 rounded-3xl p-6 sm:p-8 glow-box backdrop-blur-md">
-            <header class="mb-8 text-center border-b border-slate-800/80 pb-6">
-                <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-                    Risk Mitigated Data Center Ecosystem Portfolio ($100K)
-                </h2>
-                <p class="text-slate-400 text-sm mt-2">Target Portfolio Allocation Model & Structural Framework</p>
-            </header>
+        <!-- =================================================================== -->
+        <!-- 2. RISK MITIGATED DATA CENTER ECOSYSTEM PORTFOLIO ($100K)           -->
+        <!-- =================================================================== -->
+        <section class="mb-8 bg-slate-900/60 rounded-3xl p-5 sm:p-8 glow-box backdrop-blur-md">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
+                <div class="text-center sm:text-left">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                        Risk Mitigated Data Center Ecosystem Portfolio ($100K)
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">Target Portfolio Allocation Model &amp; Structural Framework</p>
+                </div>
+                <button
+                    type="button"
+                    onclick="toggleSection('portfolioBody', this)"
+                    class="self-center sm:self-auto px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800/80 hover:bg-slate-800 text-cyan-300 border border-slate-700 transition-colors"
+                >
+                    Collapse
+                </button>
+            </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div id="portfolioBody" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                 <!-- Chart Container -->
-                <div class="relative w-full h-[400px] flex justify-center">
+                <div class="relative w-full h-[360px] sm:h-[400px] flex justify-center">
                     <canvas id="portfolioChart"></canvas>
                 </div>
 
                 <!-- Legend & Ticker Details -->
                 <div class="space-y-3">
-                    <div class="bg-slate-800/60 p-3 rounded-xl border-l-4 border-blue-500">
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-blue-500">
                         <div class="flex justify-between items-center mb-1">
                             <h3 class="font-bold text-slate-200">Core Broad-Market Growth</h3>
                             <span class="text-blue-400 font-black bg-blue-500/10 px-2 py-0.5 rounded text-sm">60% ($60K)</span>
                         </div>
-                        <p class="text-xs text-slate-400 font-mono mt-1">SPY, QQQ, SOXX, SMH, SRVR, DTCR, AIAIQ, CHAT, AIS, BAI</p>
+                        <p class="text-xs text-slate-400 font-mono-code mt-1">SPY, QQQ, SOXX, SMH, SRVR, DTCR, AIAIQ, CHAT, AIS, BAI</p>
                     </div>
 
-                    <div class="bg-slate-800/60 p-3 rounded-xl border-l-4 border-purple-500">
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-purple-500">
                         <div class="flex justify-between items-center mb-1">
                             <h3 class="font-bold text-slate-200">Core Tech Moats</h3>
                             <span class="text-purple-400 font-black bg-purple-500/10 px-2 py-0.5 rounded text-sm">15% ($15K)</span>
                         </div>
-                        <p class="text-xs text-slate-400 font-mono mt-1">NVDA, AVGO, AMD, TSM, CSCO, ORCL, INTC, ANET, DELL</p>
+                        <p class="text-xs text-slate-400 font-mono-code mt-1">NVDA, AVGO, AMD, TSM, CSCO, ORCL, INTC, ANET, DELL</p>
                     </div>
 
-                    <div class="bg-slate-800/60 p-3 rounded-xl border-l-4 border-yellow-500">
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-yellow-500">
                         <div class="flex justify-between items-center mb-1">
-                            <h3 class="font-bold text-slate-200">Power & Industrial Infrastructure</h3>
+                            <h3 class="font-bold text-slate-200">Power &amp; Industrial Infrastructure</h3>
                             <span class="text-yellow-400 font-black bg-yellow-500/10 px-2 py-0.5 rounded text-sm">10% ($10K)</span>
                         </div>
-                        <p class="text-[11px] text-slate-400 font-mono mt-1 leading-tight">GEV, ETN, VRT, EQIX, DLR, AMT, IRM, PWR, HPE, SMCI, VST, CEG, OKLO, CCJ, UEC, UUUU, DNN, NXE, URG, EU</p>
+                        <p class="text-[11px] text-slate-400 font-mono-code mt-1 leading-relaxed">GEV, ETN, VRT, EQIX, DLR, AMT, IRM, PWR, HPE, SMCI, VST, CEG, OKLO, CCJ, UEC, UUUU, DNN, NXE, URG, EU</p>
                     </div>
 
-                    <div class="bg-slate-800/60 p-3 rounded-xl border-l-4 border-pink-500">
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-pink-500">
                         <div class="flex justify-between items-center mb-1">
                             <h3 class="font-bold text-slate-200">Memory / Storage Cap</h3>
                             <span class="text-pink-400 font-black bg-pink-500/10 px-2 py-0.5 rounded text-sm">5% ($5K)</span>
                         </div>
-                        <p class="text-xs text-slate-400 font-mono mt-1">MU, SNDK, STX, WDC, SKHY, P, NTAP</p>
+                        <p class="text-xs text-slate-400 font-mono-code mt-1">MU, SNDK, STX, WDC, SKHY, P, NTAP</p>
                     </div>
 
-                    <div class="bg-slate-800/60 p-3 rounded-xl border-l-4 border-slate-300">
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-slate-300">
                         <div class="flex justify-between items-center mb-1">
                             <h3 class="font-bold text-white">Unlabeled Balance Slice</h3>
                             <span class="text-white font-black bg-white/10 px-2 py-0.5 rounded text-sm">10% ($10K)</span>
                         </div>
-                        <p class="text-[10px] text-cyan-300 font-semibold italic mb-2 mt-1 bg-cyan-950/30 p-1.5 rounded">
-                            "Accounts for the unlabeled 10% ($10,000) needed to balance the $100K portfolio to 100%."
+                        <p class="text-[11px] text-cyan-300 font-semibold italic mb-2 mt-1 bg-cyan-950/30 p-2 rounded-lg border border-cyan-500/20">
+                            "This slice accounts for the unlabeled 10% ($10,000) needed to balance the $100K portfolio to 100%."
                         </p>
                         <div class="text-[11px] text-slate-400 space-y-1">
-                            <p><span class="font-semibold text-slate-200">Opt A:</span> Cash / DCA Dry Powder (SGOV, Cash Equivalents)</p>
-                            <p><span class="font-semibold text-slate-200">Opt B:</span> Segregated Nuclear & Uranium Basket</p>
+                            <p><span class="font-semibold text-slate-200">Option A:</span> Cash / DCA Dry Powder (SGOV, Cash Equivalents)</p>
+                            <p><span class="font-semibold text-slate-200">Option B:</span> Segregated Nuclear &amp; Uranium Basket (OKLO, CCJ, UEC, UUUU, DNN, NXE, URG, EU)</p>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        
-        <!-- LIVE STOCK DASHBOARD -->
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 3. KEY PRICE LEVELS DECODED & VOLUME PROFILE ANATOMY CHART          -->
+        <!-- =================================================================== -->
+        <section class="mb-12 bg-slate-900/60 rounded-3xl p-5 sm:p-8 glow-box backdrop-blur-md">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
+                <div class="text-center sm:text-left">
+                    <div class="inline-flex items-center gap-2 mb-1">
+                        <span class="font-mono-code text-[11px] font-bold uppercase tracking-widest text-amber-400">Volume Profile Reference</span>
+                        <span class="text-[10px] font-mono-code text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded-full">PRE+RTH &bull; 04:00&ndash;16:00 ET &bull; 70% VA</span>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                        Key Price Levels Decoded
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">
+                        Visual anatomy of the 24-row intraday Volume Profile and how each card's Support &amp; Resistance boundaries are anchored
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onclick="toggleSection('decodedBody', this)"
+                    class="self-center sm:self-auto px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800/80 hover:bg-slate-800 text-cyan-300 border border-slate-700 transition-colors"
+                >
+                    Collapse
+                </button>
+            </div>
+
+            <div id="decodedBody" class="space-y-6">
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-stretch">
+
+                    <!-- LEFT: ANATOMY OF A VOLUME PROFILE CHART -->
+                    <div class="xl:col-span-6 bg-slate-950/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-white">Anatomy of a Volume Profile</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Illustrative 70% Value Area distribution (NVDA example)</p>
+                            </div>
+                            <span class="text-[10px] font-mono-code font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg">
+                                POC = Peak Fair Value
+                            </span>
+                        </div>
+
+                        <div class="space-y-3 my-auto">
+                            <!-- Row 1: R2 High -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-red-400 text-right">$149.25</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-red-400/50 rounded-md" style="width: 18%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-red-400 truncate">R2 High &bull; Profile Ceiling</span>
+                            </div>
+
+                            <!-- Row 2: R1 VAH -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-red-400 text-right">$148.10</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-red-500/85 rounded-md" style="width: 54%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-red-300 truncate">R1 VAH &bull; Top of 70% VA</span>
+                            </div>
+
+                            <!-- Row 3: Upper Value -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm text-slate-400 text-right">$147.50</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-teal-600/80 rounded-md" style="width: 72%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs text-slate-400 truncate">Inside Value Area</span>
+                            </div>
+
+                            <!-- Row 4: POC -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-amber-300 text-right">$146.90</span>
+                                <div class="w-full h-7 bg-amber-500/15 border border-amber-500/40 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-400 rounded-md" style="width: 96%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-amber-300 truncate">POC &bull; Peak Fair Value</span>
+                            </div>
+
+                            <!-- Row 5: Lower Value -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm text-slate-400 text-right">$146.15</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-teal-600/80 rounded-md" style="width: 68%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs text-slate-400 truncate">Inside Value Area</span>
+                            </div>
+
+                            <!-- Row 6: S1 VAL -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-green-400 text-right">$145.40</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-green-500/85 rounded-md" style="width: 52%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-green-300 truncate">S1 VAL &bull; Floor of 70% VA</span>
+                            </div>
+
+                            <!-- Row 7: S2 Low -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-green-400 text-right">$143.80</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-green-400/50 rounded-md" style="width: 20%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-green-400 truncate">S2 Low &bull; Profile Floor</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                            <span><span class="font-mono-code text-cyan-400 font-bold">(PRE+RTH)</span> Active 04:00&ndash;16:00 ET session</span>
+                            <span><span class="font-mono-code text-amber-400 font-bold">(PREV VP)</span> Prior session fallback when off-hours</span>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: KEY PRICE LEVELS DECODED TABLE -->
+                    <div class="xl:col-span-6 bg-slate-950/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                        <div class="mb-4">
+                            <h3 class="text-base font-bold text-white">Key Price Levels Decoded</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Quick-reference definitions for every card's Support / Resistance block</p>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-800">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                        <th class="py-3 px-4 font-bold">Label</th>
+                                        <th class="py-3 px-4 font-bold">Full Name</th>
+                                        <th class="py-3 px-4 font-bold">Trading Role</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/80 text-xs sm:text-sm">
+                                    <tr class="bg-amber-500/10">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-amber-300 whitespace-nowrap">POC</td>
+                                        <td class="py-3 px-4 font-semibold text-white">Point of Control</td>
+                                        <td class="py-3 px-4 text-slate-300">Highest-volume fair-value magnet</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/60 transition-colors">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-green-400 whitespace-nowrap">S2 Low</td>
+                                        <td class="py-3 px-4 font-semibold text-slate-200">Support 2 &mdash; Profile Low</td>
+                                        <td class="py-3 px-4 text-slate-300">Major floor; break signals breakdown</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/60 transition-colors">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-green-400 whitespace-nowrap">S1 VAL</td>
+                                        <td class="py-3 px-4 font-semibold text-slate-200">Support 1 &mdash; Value Area Low</td>
+                                        <td class="py-3 px-4 text-slate-300">Primary support defending fair value</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/60 transition-colors">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-red-400 whitespace-nowrap">R1 VAH</td>
+                                        <td class="py-3 px-4 font-semibold text-slate-200">Resistance 1 &mdash; Value Area High</td>
+                                        <td class="py-3 px-4 text-slate-300">Primary ceiling; profit-taking zone</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/60 transition-colors">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-red-400 whitespace-nowrap">R2 High</td>
+                                        <td class="py-3 px-4 font-semibold text-slate-200">Resistance 2 &mdash; Profile High</td>
+                                        <td class="py-3 px-4 text-slate-300">Major ceiling; break signals breakout</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 3-Zone Playbook Strip -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+                            <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-2.5">
+                                <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Inside Value</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">Rotates toward session POC</div>
+                            </div>
+                            <div class="bg-green-500/10 border border-green-500/25 rounded-xl p-2.5">
+                                <div class="text-[11px] font-bold text-green-400 uppercase tracking-wider">Above R1 VAH</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">Bullish push toward R2 High</div>
+                            </div>
+                            <div class="bg-red-500/10 border border-red-500/25 rounded-xl p-2.5">
+                                <div class="text-[11px] font-bold text-red-400 uppercase tracking-wider">Below S1 VAL</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">Bearish test of S2 Low</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 4. LIVE STOCK DASHBOARD                                             -->
+        <!-- =================================================================== -->
         <div id="dashboard" class="space-y-10">
             <!-- Dashboard skeleton injected here -->
         </div>
@@ -123,68 +326,113 @@ HTML
 
     <!-- MAIN DASHBOARD SCRIPT -->
     <script>
-        // --- 1. INITIALIZE PORTFOLIO CHART ---
-        const ctx = document.getElementById('portfolioChart').getContext('2d');
-        const portfolioData = {
-            labels: ['Core Broad-Market Growth', 'Core Tech Moats', 'Power & Industrial Infrastructure', 'Memory / Storage Cap', 'Unlabeled Balance Slice (Cash/Nuclear)'],
-            datasets: [{
-                data: [60, 15, 10, 5, 10],
-                backgroundColor: ['rgba(59, 130, 246, 0.85)', 'rgba(168, 85, 247, 0.85)', 'rgba(234, 179, 8, 0.85)', 'rgba(236, 72, 153, 0.85)', 'rgba(241, 245, 249, 0.9)'],
-                borderColor: ['#1d4ed8', '#7e22ce', '#a16207', '#be185d', '#ffffff'],
-                borderWidth: 2,
-                hoverOffset: 12
-            }]
-        };
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: portfolioData,
-            options: {
-                responsive: true, maintainAspectRatio: false, cutout: '65%',
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(15, 23, 42, 0.95)', titleColor: '#38bdf8', bodyColor: '#e2e8f0', borderColor: '#334155', borderWidth: 1, padding: 14,
-                        callbacks: {
-                            label: function(context) { return ` Allocation: ${context.parsed}% ($${(context.parsed * 1000).toLocaleString()})`; },
-                            afterBody: function(context) {
-                                if (context[0].label.includes('Unlabeled')) {
-                                    return '\nNote: This slice accounts for the unlabeled\n10% ($10,000) needed to balance the\n$100K portfolio to 100%.';
+        // --- COLLAPSIBLE SECTION TOGGLE ---
+        function toggleSection(bodyId, btnEl) {
+            const el = document.getElementById(bodyId);
+            if (!el) return;
+            const isHidden = el.classList.toggle('hidden');
+            btnEl.textContent = isHidden ? 'Expand' : 'Collapse';
+        }
+
+        // --- 1. INITIALIZE $100K PORTFOLIO CHART ---
+        function initPortfolioChart() {
+            const canvas = document.getElementById('portfolioChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const ctx = canvas.getContext('2d');
+
+            const portfolioData = {
+                labels: [
+                    'Core Broad-Market Growth',
+                    'Core Tech Moats',
+                    'Power & Industrial Infrastructure',
+                    'Memory / Storage Cap',
+                    'Unlabeled Balance Slice (Cash/Nuclear)'
+                ],
+                datasets: [{
+                    data: [60, 15, 10, 5, 10],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.85)',
+                        'rgba(168, 85, 247, 0.85)',
+                        'rgba(234, 179, 8, 0.85)',
+                        'rgba(236, 72, 153, 0.85)',
+                        'rgba(241, 245, 249, 0.9)'
+                    ],
+                    borderColor: ['#1d4ed8', '#7e22ce', '#a16207', '#be185d', '#ffffff'],
+                    borderWidth: 2,
+                    hoverOffset: 12
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: portfolioData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#38bdf8',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 14,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Allocation: ${context.parsed}% ($${(context.parsed * 1000).toLocaleString()})`;
+                                },
+                                afterBody: function(context) {
+                                    if (context[0].label.includes('Unlabeled')) {
+                                        return '\nNote: This slice accounts for the unlabeled\n10% ($10,000) needed to balance the\n$100K portfolio to 100%.';
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            },
-            plugins: [{
-                id: 'centerText',
-                beforeDraw: function(chart) {
-                    var width = chart.width, height = chart.height, ctx = chart.ctx;
-                    ctx.restore();
-                    var fontSize = (height / 120).toFixed(2);
-                    ctx.font = "900 " + fontSize + "em sans-serif";
-                    ctx.textBaseline = "middle";
-                    ctx.fillStyle = "#f8fafc";
-                    var text = "$100K", textX = Math.round((width - ctx.measureText(text).width) / 2), textY = height / 2 - 10;
-                    ctx.fillText(text, textX, textY);
-                    var subFontSize = (height / 300).toFixed(2);
-                    ctx.font = "500 " + subFontSize + "em sans-serif";
-                    ctx.fillStyle = "#94a3b8";
-                    var subText = "PORTFOLIO", subTextX = Math.round((width - ctx.measureText(subText).width) / 2), subTextY = (height / 2) + 20;
-                    ctx.fillText(subText, subTextX, subTextY);
-                    ctx.save();
-                }
-            }]
-        });
+                },
+                plugins: [{
+                    id: 'centerText',
+                    beforeDraw: function(chart) {
+                        const width = chart.width, height = chart.height, chartCtx = chart.ctx;
+                        chartCtx.restore();
+                        const fontSize = (height / 120).toFixed(2);
+                        chartCtx.font = '900 ' + fontSize + 'em Inter, sans-serif';
+                        chartCtx.textBaseline = 'middle';
+                        chartCtx.fillStyle = '#f8fafc';
+                        const text = '$100K';
+                        const textX = Math.round((width - chartCtx.measureText(text).width) / 2);
+                        const textY = height / 2 - 10;
+                        chartCtx.fillText(text, textX, textY);
+
+                        const subFontSize = (height / 300).toFixed(2);
+                        chartCtx.font = '600 ' + subFontSize + 'em Inter, sans-serif';
+                        chartCtx.fillStyle = '#94a3b8';
+                        const subText = 'PORTFOLIO';
+                        const subTextX = Math.round((width - chartCtx.measureText(subText).width) / 2);
+                        const subTextY = (height / 2) + 20;
+                        chartCtx.fillText(subText, subTextX, subTextY);
+                        chartCtx.save();
+                    }
+                }]
+            });
+        }
 
         // --- 2. LIVE STOCK ENGINE ---
         const API_KEY = 'd9pm1shr01qi2fkvbi30d9pm1shr01qi2fkvbi3g';
-        
+
         const stockGroups = {
+            "Morgan Stanley - Bullish Picks Dec 2026": [
+                "GEV", "AMD", "STX", "MU", "AVGO", "CBRS", "TSM", "DELL", "LRCX", "WDC",
+                "NVDA", "BE", "MRVL", "SPCX", "HUT", "GOOGL", "ANT", "NTAP", "AI", "AAPL",
+                "SNDK", "FTNT", "LLY"
+            ],
             "Magnificent 7": ["AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA", "NVDA"],
-            "Core Broad- Market Growth (Indices)": ["SPY", "QQQ"],
-            "Core Tech Moats-Computer Hardware & Memory Chips": ["AVGO", "AMD", "TSM", "CSCO", "ORCL", "INTC", "DELL", "ANET"],
-            "Core Broad-Market Growth - Semiconductor/ Tech /Infrastucture Sectors ETFs": ["SOXX", "SMH", "AIAIQ", "CHAT", "AIS", "BAI"], 
-            "Memory / NAND Storage Cap + ETFs": ["MU", "WDC", "STX", "SNDK", "SKHY", "P", "NTAP", "DRAM", "DISK", "KHEM", "HBMX"],
+            "Core Broad-Market Growth (Indices)": ["SPY", "QQQ"],
+            "Core Tech Moats - Computer Hardware & Memory Chips": ["AVGO", "AMD", "TSM", "CSCO", "ORCL", "INTC", "DELL", "ANET"],
+            "Core Broad-Market Growth - Semiconductor / Tech / Infrastructure ETFs": ["SOXX", "SMH", "AIAIQ", "CHAT", "AIS", "BAI"],
+            "Memory / NAND Storage Cap + ETFs": ["MU", "WDC", "STX", "SNDK", "SKHY", "P", "NTAP", "DRAM", "DISK", "KMEM", "HBMX"],
             "Aerospace & Defense": ["LMT", "RTX", "SPCX", "GE", "RKLB"],
             "Utilities & Nuclear & Micro-Nuclear SMR": ["SMR", "CEG", "OKLO", "LEU", "VST", "TLN"],
             "Uranium & Nuclear Fuel Suppliers": ["CCJ", "UEC", "UUUU", "DNN", "NXE", "URG", "EU"],
@@ -192,9 +440,9 @@ HTML
             "Data Center & Infrastructure": ["EQIX", "DLR", "IRM", "AMT"],
             "Hyperscalers & Cloud Providers": ["ORCL", "IBM", "CRM"],
             "Power & Industrial Infrastructure": ["VRT", "ETN", "EQIX", "DLR", "CEG"],
-            "Electrical-Power/Equipment Group": ["AME", "NVT", "ETN"],
+            "Electrical-Power / Equipment Group": ["AME", "NVT", "ETN"],
             "Elec-Semiconductor Mfg Group": ["AMD", "CRDO", "MRVL", "ARM", "INTC", "QRVO"],
-            "Energy-Alternative/Other Group": ["BE", "GEV", "ENTL", "REX", "FCEL"],
+            "Energy-Alternative / Other Group": ["BE", "GEV", "ENTL", "REX", "FCEL"],
             "Computer Software - Enterprise Group": ["DDOG", "NET", "SNOW", "PLTR"],
             "Healthcare - Large Cap": ["LLY", "UNH", "JNJ"],
             "Consumer Cyclical - Large Cap": ["HD", "MCD", "NKE", "SBUX", "LOW"],
@@ -208,14 +456,17 @@ HTML
             "AAPL": "Apple Inc.", "MSFT": "Microsoft", "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta Platforms", "TSLA": "Tesla", "NVDA": "NVIDIA",
             "SPY": "SPDR S&P 500 ETF", "QQQ": "Invesco QQQ Trust", "DJI": "Dow Jones Industrial Average", "NYA": "NYSE Composite", "NDX": "Nasdaq 100",
             "NTAP": "NetApp", "DELL": "Dell Technologies", "RMBS": "Rambus", "SNDK": "SanDisk", "SMCI": "Super Micro Computer", "P": "Pandora", "MU": "Micron Technology", "WDC": "Western Digital", "STX": "Seagate Technology", "BLZE": "Backblaze", "HPQ": "HP Inc.",
+            "SKHY": "SK Hynix Inc.", "DRAM": "DRAM Thematic ETF", "DISK": "Storage & Disk ETF", "KMEM": "Memory Thematic ETF", "HBMX": "HBM Memory ETF",
             "LMT": "Lockheed Martin", "RTX": "RTX Corp", "SPCX": "SpaceX ETF", "GE": "General Electric", "RKLB": "Rocket Lab",
             "SMR": "NuScale Power", "CEG": "Constellation Energy", "OKLO": "Oklo Inc", "LEU": "Centrus Energy", "TLN": "Talen Energy", "VST": "Vistra Corp",
             "CCJ": "Cameco Corp", "UEC": "Uranium Energy Corp", "UUUU": "Energy Fuels Inc", "DNN": "Denison Mines", "NXE": "NexGen Energy", "URG": "Ur-Energy", "EU": "enCore Energy",
             "KLAC": "KLA Corp", "TSM": "Taiwan Semiconductor", "LRCX": "Lam Research", "AMAT": "Applied Materials", "AEHR": "Aehr Test Systems", "TER": "Teradyne", "AVGO": "Broadcom", "ASML": "ASML Holding", "ONTO": "Onto Innovation",
             "EQIX": "Equinix", "DLR": "Digital Realty", "IRM": "Iron Mountain", "AMT": "American Tower",
-            "ORCL": "Oracle", "IBM": "IBM", "CRM": "Salesforce", "VRT": "Vertiv Holdings",
+            "ORCL": "Oracle", "IBM": "IBM", "CRM": "Salesforce", "VRT": "Vertiv Holdings", "PWR": "Quanta Services", "HPE": "Hewlett Packard Enterprise",
             "AME": "AMETEK", "NVT": "nVent Electric", "ETN": "Eaton", "CSCO": "Cisco Systems", "ANET": "Arista Networks",
             "SOXX": "iShares Semiconductor ETF", "SMH": "VanEck Semiconductor ETF", "CHAT": "Roundhill Generative AI ETF",
+            "AIAIQ": "AI & Infrastructure ETF", "AIS": "AI Supercycle ETF", "BAI": "iShares A.I. Innovation & Tech ETF",
+            "SRVR": "Pacer Data & Infrastructure REIT ETF", "DTCR": "Global X Data Center & Digital Infra ETF",
             "AMD": "Advanced Micro Devices", "CRDO": "Credo Technology", "MRVL": "Marvell Technology", "ARM": "Arm Holdings", "INTC": "Intel", "QRVO": "Qorvo",
             "BE": "Bloom Energy", "GEV": "GE Vernova", "ENTL": "Entel", "REX": "REX American Resources", "FCEL": "FuelCell Energy",
             "DDOG": "Datadog", "NET": "Cloudflare", "SNOW": "Snowflake", "PLTR": "Palantir",
@@ -223,13 +474,410 @@ HTML
             "HD": "Home Depot", "MCD": "McDonald's", "NKE": "Nike", "SBUX": "Starbucks", "LOW": "Lowe's",
             "WMT": "Walmart", "PG": "Procter & Gamble", "COST": "Costco", "KO": "Coca-Cola", "PEP": "PepsiCo",
             "JPM": "JPMorgan Chase", "V": "Visa", "MA": "Mastercard", "BAC": "Bank of America", "WFC": "Wells Fargo",
-            "NBIS": "NetBistro", "FFIV": "F5 Networks"
+            "NBIS": "Nebius Group", "FFIV": "F5 Networks",
+            "HUT": "Hut 8 Corp.", "AI": "C3.ai, Inc.", "FTNT": "Fortinet, Inc.", "CBRS": "Cerebras Systems, Inc.", "ANT": "Anthropic"
         };
 
-        let totalSymbols = 0;
-        let loadedSymbols = 0;
-        for (const syms of Object.values(stockGroups)) totalSymbols += syms.length;
+        // Map each unique symbol to all groups it belongs to (eliminates duplicate API fetches)
+        const symbolToGroups = new Map();
+        for (const [groupName, symbols] of Object.entries(stockGroups)) {
+            for (const symbol of symbols) {
+                if (!symbolToGroups.has(symbol)) symbolToGroups.set(symbol, []);
+                symbolToGroups.get(symbol).push(groupName);
+            }
+        }
 
+        const totalUniqueSymbols = symbolToGroups.size;
+        let loadedSymbols = 0;
+
+        // DST-safe America/New_York formatter for Pre-Market (04:00–09:30 ET) & RTH (09:30–16:00 ET)
+        const etFormatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        });
+
+        function getEasternParts(unixSeconds) {
+            const parts = etFormatter.formatToParts(new Date(unixSeconds * 1000));
+            const map = {};
+            for (const p of parts) map[p.type] = p.value;
+            const hour = parseInt(map.hour, 10) % 24;
+            const minute = parseInt(map.minute, 10);
+            return {
+                dateKey: `${map.year}-${map.month}-${map.day}`,
+                minutesFromMidnight: hour * 60 + minute
+            };
+        }
+
+        function getLastValidNumber(arr) {
+            if (!Array.isArray(arr)) return null;
+            for (let i = arr.length - 1; i >= 0; i--) {
+                if (arr[i] !== null && arr[i] !== undefined && !isNaN(arr[i])) {
+                    return arr[i];
+                }
+            }
+            return null;
+        }
+
+        // --- 3. VOLUME PROFILE ENGINE (PRE-MARKET + OPEN / INTRADAY 04:00–16:00 ET) ---
+        function computeVolumeProfile(bars, numBins = 24, valueAreaPct = 0.70) {
+            if (!bars || bars.length === 0) return null;
+
+            let minLow = Infinity;
+            let maxHigh = -Infinity;
+            let totalVol = 0;
+
+            for (const b of bars) {
+                if (b.l < minLow) minLow = b.l;
+                if (b.h > maxHigh) maxHigh = b.h;
+                totalVol += b.v;
+            }
+
+            if (totalVol <= 0 || minLow === Infinity || maxHigh === -Infinity) return null;
+
+            if (maxHigh <= minLow) {
+                return {
+                    poc: minLow,
+                    val: minLow,
+                    vah: maxHigh,
+                    profileLow: minLow,
+                    profileHigh: maxHigh,
+                    totalVol,
+                    anatomy: [
+                        { key: 'R2', label: 'R2 High', price: maxHigh, pct: 20, barClass: 'bg-red-400/55', textClass: 'text-red-400', isPoc: false },
+                        { key: 'R1', label: 'R1 VAH', price: maxHigh, pct: 55, barClass: 'bg-red-500/85', textClass: 'text-red-300', isPoc: false },
+                        { key: 'UVA', label: 'Upper VA', price: maxHigh, pct: 70, barClass: 'bg-teal-600/80', textClass: 'text-slate-400', isPoc: false },
+                        { key: 'POC', label: 'POC', price: minLow, pct: 100, barClass: 'bg-gradient-to-r from-amber-500 to-yellow-400', textClass: 'text-amber-300', isPoc: true },
+                        { key: 'LVA', label: 'Lower VA', price: minLow, pct: 70, barClass: 'bg-teal-600/80', textClass: 'text-slate-400', isPoc: false },
+                        { key: 'S1', label: 'S1 VAL', price: minLow, pct: 55, barClass: 'bg-green-500/85', textClass: 'text-green-300', isPoc: false },
+                        { key: 'S2', label: 'S2 Low', price: minLow, pct: 20, barClass: 'bg-green-400/55', textClass: 'text-green-400', isPoc: false }
+                    ]
+                };
+            }
+
+            const binSize = (maxHigh - minLow) / numBins;
+            const bins = new Array(numBins).fill(0);
+
+            // Distribute each candle's volume proportionally across the price rows it spans
+            for (const b of bars) {
+                if (b.v <= 0) continue;
+                const bLow = b.l;
+                const bHigh = b.h;
+                if (bHigh <= bLow) {
+                    const idx = Math.min(numBins - 1, Math.max(0, Math.floor((b.c - minLow) / binSize)));
+                    bins[idx] += b.v;
+                } else {
+                    const startBin = Math.min(numBins - 1, Math.max(0, Math.floor((bLow - minLow) / binSize)));
+                    const endBin = Math.min(numBins - 1, Math.max(0, Math.floor((bHigh - minLow) / binSize)));
+                    const span = bHigh - bLow;
+                    for (let idx = startBin; idx <= endBin; idx++) {
+                        const rowLow = minLow + idx * binSize;
+                        const rowHigh = rowLow + binSize;
+                        const overlap = Math.max(0, Math.min(bHigh, rowHigh) - Math.max(bLow, rowLow));
+                        bins[idx] += b.v * (overlap / span);
+                    }
+                }
+            }
+
+            // 1. Point of Control (POC): highest-volume price row
+            let pocIdx = 0;
+            let maxBinVol = -1;
+            for (let i = 0; i < numBins; i++) {
+                if (bins[i] > maxBinVol) {
+                    maxBinVol = bins[i];
+                    pocIdx = i;
+                }
+            }
+
+            // 2. Contiguous 70% Value Area expansion from POC
+            const targetVol = totalVol * valueAreaPct;
+            let accVol = bins[pocIdx];
+            let loIdx = pocIdx;
+            let hiIdx = pocIdx;
+
+            while (accVol < targetVol && (loIdx > 0 || hiIdx < numBins - 1)) {
+                const upVol = hiIdx < numBins - 1 ? bins[hiIdx + 1] : -1;
+                const downVol = loIdx > 0 ? bins[loIdx - 1] : -1;
+
+                if (upVol > downVol) {
+                    hiIdx++;
+                    accVol += bins[hiIdx];
+                } else if (downVol > upVol) {
+                    loIdx--;
+                    accVol += bins[loIdx];
+                } else {
+                    const distUp = (hiIdx + 1) - pocIdx;
+                    const distDown = pocIdx - (loIdx - 1);
+                    if (loIdx > 0 && distDown < distUp) {
+                        loIdx--;
+                        accVol += bins[loIdx];
+                    } else if (hiIdx < numBins - 1) {
+                        hiIdx++;
+                        accVol += bins[hiIdx];
+                    } else {
+                        loIdx--;
+                        accVol += bins[loIdx];
+                    }
+                }
+            }
+
+            const poc = minLow + (pocIdx + 0.5) * binSize;
+            const val = minLow + loIdx * binSize;
+            const vah = minLow + (hiIdx + 1) * binSize;
+
+            // Build 7-row "Anatomy of the Volume Profile" using normalized session bin volumes
+            const safeMax = maxBinVol > 0 ? maxBinVol : 1;
+            const pctWidth = (vol) => Math.max(10, Math.min(100, Math.round((vol / safeMax) * 100)));
+            const avgSliceVol = (fromIdx, toIdx) => {
+                const start = Math.max(0, Math.min(fromIdx, toIdx));
+                const end = Math.min(numBins - 1, Math.max(fromIdx, toIdx));
+                let sum = 0;
+                let count = 0;
+                for (let i = start; i <= end; i++) {
+                    sum += bins[i];
+                    count++;
+                }
+                return count > 0 ? sum / count : 0;
+            };
+
+            const upperVaPrice = (vah + poc) / 2;
+            const lowerVaPrice = (poc + val) / 2;
+            const upperMidIdx = Math.min(numBins - 1, Math.round((pocIdx + hiIdx) / 2));
+            const lowerMidIdx = Math.max(0, Math.round((loIdx + pocIdx) / 2));
+
+            const anatomy = [
+                { key: 'R2', label: 'R2 High', price: maxHigh, pct: pctWidth(bins[numBins - 1]), barClass: 'bg-red-400/55', textClass: 'text-red-400', isPoc: false },
+                { key: 'R1', label: 'R1 VAH', price: vah, pct: pctWidth(bins[hiIdx]), barClass: 'bg-red-500/85', textClass: 'text-red-300', isPoc: false },
+                { key: 'UVA', label: 'Upper VA', price: upperVaPrice, pct: pctWidth(avgSliceVol(pocIdx + 1, Math.max(pocIdx + 1, upperMidIdx))), barClass: 'bg-teal-600/80', textClass: 'text-slate-400', isPoc: false },
+                { key: 'POC', label: 'POC', price: poc, pct: 100, barClass: 'bg-gradient-to-r from-amber-500 to-yellow-400', textClass: 'text-amber-300', isPoc: true },
+                { key: 'LVA', label: 'Lower VA', price: lowerVaPrice, pct: pctWidth(avgSliceVol(Math.min(pocIdx - 1, lowerMidIdx), pocIdx - 1)), barClass: 'bg-teal-600/80', textClass: 'text-slate-400', isPoc: false },
+                { key: 'S1', label: 'S1 VAL', price: val, pct: pctWidth(bins[loIdx]), barClass: 'bg-green-500/85', textClass: 'text-green-300', isPoc: false },
+                { key: 'S2', label: 'S2 Low', price: minLow, pct: pctWidth(bins[0]), barClass: 'bg-green-400/55', textClass: 'text-green-400', isPoc: false }
+            ];
+
+            return {
+                poc,
+                val,
+                vah,
+                profileLow: minLow,
+                profileHigh: maxHigh,
+                totalVol,
+                anatomy
+            };
+        }
+
+        // --- 4. PINE-ACCURATE TECHNICAL MATH HELPERS (MRS+ 15m RTH) ---
+        function calcEMA(values, period) {
+            const out = new Array(values.length).fill(null);
+            if (values.length < period) return out;
+            let sum = 0;
+            for (let i = 0; i < period; i++) sum += values[i];
+            out[period - 1] = sum / period;
+            const k = 2 / (period + 1);
+            for (let i = period; i < values.length; i++) {
+                out[i] = values[i] * k + out[i - 1] * (1 - k);
+            }
+            return out;
+        }
+
+        function calcRMA(values, period) {
+            const out = new Array(values.length).fill(null);
+            if (values.length < period) return out;
+            let sum = 0;
+            for (let i = 0; i < period; i++) sum += values[i];
+            out[period - 1] = sum / period;
+            for (let i = period; i < values.length; i++) {
+                out[i] = (out[i - 1] * (period - 1) + values[i]) / period;
+            }
+            return out;
+        }
+
+        function calcSMA(values, period) {
+            const out = new Array(values.length).fill(null);
+            if (values.length < period) return out;
+            let sum = 0;
+            for (let i = 0; i < values.length; i++) {
+                sum += values[i];
+                if (i >= period) sum -= values[i - period];
+                if (i >= period - 1) out[i] = sum / period;
+            }
+            return out;
+        }
+
+        function computeMRSPlus(rthBars) {
+            const n = rthBars.length;
+            if (n < 210) return { state: 'NONE', tooltip: 'Insufficient RTH history for EMA(200)' };
+
+            const nowSec = Math.floor(Date.now() / 1000);
+            const lastBarAge = nowSec - rthBars[n - 1].t;
+            const evalLen = (lastBarAge >= 0 && lastBarAge < 900) ? n - 1 : n;
+            if (evalLen < 205) return { state: 'NONE', tooltip: 'Insufficient confirmed RTH bars' };
+
+            const closes = new Array(evalLen);
+            const highs = new Array(evalLen);
+            const lows = new Array(evalLen);
+            const vols = new Array(evalLen);
+
+            for (let i = 0; i < evalLen; i++) {
+                closes[i] = rthBars[i].c;
+                highs[i] = rthBars[i].h;
+                lows[i] = rthBars[i].l;
+                vols[i] = rthBars[i].v;
+            }
+
+            const ema12 = calcEMA(closes, 12);
+            const ema26 = calcEMA(closes, 26);
+            const macdValid = [];
+            const macdIdxMap = [];
+            for (let i = 0; i < evalLen; i++) {
+                if (ema12[i] !== null && ema26[i] !== null) {
+                    macdValid.push(ema12[i] - ema26[i]);
+                    macdIdxMap.push(i);
+                }
+            }
+            const sigValid = calcEMA(macdValid, 9);
+            const hist = new Array(evalLen).fill(null);
+            for (let j = 0; j < sigValid.length; j++) {
+                if (sigValid[j] !== null) {
+                    hist[macdIdxMap[j]] = macdValid[j] - sigValid[j];
+                }
+            }
+
+            const tr = new Array(evalLen).fill(0);
+            const plusDM = new Array(evalLen).fill(0);
+            const minusDM = new Array(evalLen).fill(0);
+            tr[0] = highs[0] - lows[0];
+            for (let i = 1; i < evalLen; i++) {
+                const hl = highs[i] - lows[i];
+                const hc = Math.abs(highs[i] - closes[i - 1]);
+                const lc = Math.abs(lows[i] - closes[i - 1]);
+                tr[i] = Math.max(hl, hc, lc);
+
+                const upMove = highs[i] - highs[i - 1];
+                const downMove = lows[i - 1] - lows[i];
+                plusDM[i] = (upMove > downMove && upMove > 0) ? upMove : 0;
+                minusDM[i] = (downMove > upMove && downMove > 0) ? downMove : 0;
+            }
+
+            const atrArr = calcRMA(tr, 14);
+            const rmaPlusDM = calcRMA(plusDM, 14);
+            const rmaMinusDM = calcRMA(minusDM, 14);
+
+            const dxValid = [];
+            const dxIdxMap = [];
+            for (let i = 0; i < evalLen; i++) {
+                if (atrArr[i] !== null && atrArr[i] > 0 && rmaPlusDM[i] !== null && rmaMinusDM[i] !== null) {
+                    const pDI = (100 * rmaPlusDM[i]) / atrArr[i];
+                    const mDI = (100 * rmaMinusDM[i]) / atrArr[i];
+                    const sumDI = pDI + mDI;
+                    dxValid.push(sumDI > 0 ? (100 * Math.abs(pDI - mDI)) / sumDI : 0);
+                    dxIdxMap.push(i);
+                }
+            }
+            const adxValid = calcRMA(dxValid, 14);
+            const adxArr = new Array(evalLen).fill(null);
+            for (let j = 0; j < adxValid.length; j++) {
+                if (adxValid[j] !== null) adxArr[dxIdxMap[j]] = adxValid[j];
+            }
+
+            const gains = new Array(evalLen).fill(0);
+            const losses = new Array(evalLen).fill(0);
+            for (let i = 1; i < evalLen; i++) {
+                const diff = closes[i] - closes[i - 1];
+                if (diff > 0) gains[i] = diff;
+                else if (diff < 0) losses[i] = -diff;
+            }
+            const avgGain = calcRMA(gains, 14);
+            const avgLoss = calcRMA(losses, 14);
+            const rsiArr = new Array(evalLen).fill(null);
+            for (let i = 0; i < evalLen; i++) {
+                if (avgGain[i] !== null && avgLoss[i] !== null) {
+                    if (avgLoss[i] === 0) rsiArr[i] = 100;
+                    else if (avgGain[i] === 0) rsiArr[i] = 0;
+                    else rsiArr[i] = 100 - (100 / (1 + avgGain[i] / avgLoss[i]));
+                }
+            }
+
+            const ema200 = calcEMA(closes, 200);
+            const volMA = calcSMA(vols, 20);
+
+            let pos = 0;
+            let lastFlatBar = null;
+            let entryBar = null;
+
+            for (let i = 1; i < evalLen; i++) {
+                if (
+                    hist[i] === null || hist[i - 1] === null ||
+                    atrArr[i] === null || ema200[i] === null ||
+                    adxArr[i] === null || rsiArr[i] === null || volMA[i] === null
+                ) continue;
+
+                const longBase = hist[i - 1] <= 0 && hist[i] > 0;
+                const shortBase = hist[i - 1] >= 0 && hist[i] < 0;
+
+                const magOK = Math.abs(hist[i]) >= atrArr[i] * 0.10;
+                const trendLongOK = closes[i] > ema200[i];
+                const trendShortOK = closes[i] < ema200[i];
+                const regimeOK = adxArr[i] > 18.0;
+                const rsiLongOK = rsiArr[i] > 50.0;
+                const rsiShortOK = rsiArr[i] < 50.0;
+                const volOK = vols[i] >= volMA[i] * 1.0;
+                const cooldownOK = (lastFlatBar === null) || (i - lastFlatBar > 5);
+
+                const longCond = longBase && magOK && trendLongOK && regimeOK && cooldownOK && rsiLongOK && volOK;
+                const shortCond = shortBase && magOK && trendShortOK && regimeOK && cooldownOK && rsiShortOK && volOK;
+
+                const prevPos = pos;
+
+                if (longCond && pos <= 0) {
+                    pos = 1;
+                    entryBar = i;
+                } else if (shortCond && pos >= 0) {
+                    pos = -1;
+                    entryBar = i;
+                }
+
+                if (shortBase && prevPos > 0 && pos > 0) {
+                    pos = 0;
+                    lastFlatBar = i;
+                } else if (longBase && prevPos < 0 && pos < 0) {
+                    pos = 0;
+                    lastFlatBar = i;
+                }
+            }
+
+            const lastIdx = evalLen - 1;
+            const barsAgo = entryBar !== null ? (lastIdx - entryBar) : null;
+            const lastRsi = rsiArr[lastIdx] !== null ? rsiArr[lastIdx].toFixed(1) : 'N/A';
+            const lastAdx = adxArr[lastIdx] !== null ? adxArr[lastIdx].toFixed(1) : 'N/A';
+            const lastVolRatio = (volMA[lastIdx] && volMA[lastIdx] > 0) ? (vols[lastIdx] / volMA[lastIdx]).toFixed(2) : 'N/A';
+
+            if (pos === 1) {
+                return {
+                    state: 'LE',
+                    barsAgo,
+                    tooltip: `MRS+ Long Active (${barsAgo === 0 ? 'Fresh Cross' : barsAgo + ' bars ago'}) | RSI: ${lastRsi} | ADX: ${lastAdx} | RVOL: ${lastVolRatio}x`
+                };
+            }
+            if (pos === -1) {
+                return {
+                    state: 'SE',
+                    barsAgo,
+                    tooltip: `MRS+ Short Active (${barsAgo === 0 ? 'Fresh Cross' : barsAgo + ' bars ago'}) | RSI: ${lastRsi} | ADX: ${lastAdx} | RVOL: ${lastVolRatio}x`
+                };
+            }
+            return {
+                state: 'FLAT',
+                barsAgo: null,
+                tooltip: `MRS+ Flat | RSI: ${lastRsi} | ADX: ${lastAdx} | RVOL: ${lastVolRatio}x`
+            };
+        }
+
+        // --- 5. NETWORK QUEUES ---
         async function fetchWithTimeout(url, timeoutMs = 8000) {
             const controller = new AbortController();
             const id = setTimeout(() => controller.abort(), timeoutMs);
@@ -239,7 +887,7 @@ HTML
                 return response;
             } catch (error) {
                 clearTimeout(id);
-                throw error; 
+                throw error;
             }
         }
 
@@ -261,17 +909,17 @@ HTML
                     const response = await fetchWithTimeout(`https://finnhub.io/api/v1${endpoint}&token=${API_KEY}`, 8000);
                     resolve(response.ok ? await response.json() : null);
                 } catch (e) {
-                    console.error("Finnhub Timeout/Error:", e);
-                    resolve(null); 
+                    console.error('Finnhub Timeout/Error:', e);
+                    resolve(null);
                 }
-                await new Promise(r => setTimeout(r, 1050)); 
+                await new Promise(r => setTimeout(r, 1050));
             }
             isProcessingFinnhub = false;
         }
 
         const yahooQueue = [];
         let isProcessingYahoo = false;
-        const CONCURRENCY_LIMIT = 10; 
+        const CONCURRENCY_LIMIT = 10;
         let activeRequests = 0;
 
         function enqueueYahoo(symbol) {
@@ -292,7 +940,7 @@ HTML
                     activeRequests++;
                     task().finally(() => { activeRequests--; });
                 }
-                await new Promise(r => setTimeout(r, 50)); 
+                await new Promise(r => setTimeout(r, 50));
             }
             isProcessingYahoo = false;
         }
@@ -304,10 +952,10 @@ HTML
             if (symbol === 'NDX') actualSymbol = '^NDX';
 
             const interval = '15m';
-            const range = '5d'; 
-            const cb = Date.now(); 
+            const range = '1mo';
+            const cb = Date.now();
             const yfUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${actualSymbol}?interval=${interval}&range=${range}&includePrePost=true&cb=${cb}`;
-            
+
             const proxies = [
                 `https://api.allorigins.win/raw?url=${encodeURIComponent(yfUrl)}`,
                 `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`
@@ -316,39 +964,41 @@ HTML
             for (let i = 0; i < retries; i++) {
                 try {
                     const proxyUrl = proxies[i % proxies.length];
-                    const response = await fetchWithTimeout(proxyUrl, 6000); 
-                    
-                    if (!response.ok) throw new Error("Proxy Error");
+                    const response = await fetchWithTimeout(proxyUrl, 7000);
+
+                    if (!response.ok) throw new Error('Proxy Error');
                     const data = await response.json();
-                    
+
                     if (data && data.chart && data.chart.result && data.chart.result.length > 0) {
                         const result = data.chart.result[0];
                         const indicators = result.indicators.quote[0];
                         return {
                             s: 'ok',
                             t: result.timestamp,
+                            o: indicators.open,
                             c: indicators.close,
                             h: indicators.high,
                             l: indicators.low,
                             v: indicators.volume,
-                            meta: result.meta 
+                            meta: result.meta
                         };
                     }
                 } catch (e) { }
                 await new Promise(r => setTimeout(r, 400));
             }
-            return null; 
+            return null;
         }
 
+        // --- 6. UI INITIALIZATION & RENDERING ---
         function initializeUI() {
             const dashboardEl = document.getElementById('dashboard');
             let htmlContent = '';
 
             for (const [groupName, symbols] of Object.entries(stockGroups)) {
-                if (symbols.length === 0) continue; 
-                
+                if (symbols.length === 0) continue;
+
                 const safeGroupId = groupName.replace(/\W/g, '');
-                
+
                 htmlContent += `
                     <div>
                         <h2 class="text-xl md:text-2xl font-bold text-slate-200 border-b border-slate-700/80 pb-2 mb-6 uppercase tracking-wider pl-2 border-l-4 border-l-cyan-500 rounded-sm bg-gradient-to-r from-slate-800/50 to-transparent">${groupName}</h2>
@@ -356,7 +1006,7 @@ HTML
                 `;
                 for (const symbol of symbols) {
                     htmlContent += `
-                        <div id="card-${safeGroupId}-${symbol}" class="bg-slate-900/60 rounded-xl p-5 flex flex-col items-center justify-center min-h-[180px] skeleton-shadow relative overflow-hidden">
+                        <div id="card-${safeGroupId}-${symbol}" class="bg-slate-900/60 rounded-xl p-5 flex flex-col items-center justify-center min-h-[260px] skeleton-shadow relative overflow-hidden">
                             <div class="animate-pulse flex flex-col items-center space-y-4">
                                 <div class="w-14 h-14 bg-slate-800 rounded-full border border-slate-700"></div>
                                 <div class="text-xl font-bold text-slate-500">Fetching ${symbol}...</div>
@@ -369,32 +1019,37 @@ HTML
             }
             dashboardEl.innerHTML = htmlContent;
 
-            for (const [groupName, symbols] of Object.entries(stockGroups)) {
-                for (const symbol of symbols) {
-                    loadStockData(symbol, groupName);
-                }
+            loadAllUniqueStocks();
+        }
+
+        function loadAllUniqueStocks() {
+            loadedSymbols = 0;
+            for (const [symbol, groups] of symbolToGroups.entries()) {
+                loadStockData(symbol, groups);
             }
         }
 
-        async function loadStockData(symbol, groupName) {
+        async function loadStockData(symbol, groups) {
             const [quote, intradayCandles] = await Promise.all([
                 enqueueFinnhub(`/quote?symbol=${symbol}`),
                 enqueueYahoo(symbol)
             ]);
 
-            renderCard(symbol, quote, intradayCandles, groupName);
-            
+            for (const groupName of groups) {
+                renderCard(symbol, quote, intradayCandles, groupName);
+            }
+
             loadedSymbols++;
             const progEl = document.getElementById('progressText');
-            
-            if (loadedSymbols < totalSymbols) {
-                progEl.innerText = `Updating data... (${loadedSymbols}/${totalSymbols})`;
+
+            if (loadedSymbols < totalUniqueSymbols) {
+                progEl.innerText = `Updating data... (${loadedSymbols}/${totalUniqueSymbols} unique)`;
             } else {
                 const timeString = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
                 progEl.innerText = `Updated: ${timeString}`;
                 progEl.className = 'text-sm font-semibold text-green-400 transition-colors duration-500';
-                
-                setTimeout(() => { 
+
+                setTimeout(() => {
                     progEl.className = 'text-sm font-semibold text-slate-400 transition-colors duration-500';
                 }, 5000);
             }
@@ -407,14 +1062,14 @@ HTML
 
             let currentPrice = quote?.c;
             let openPrice = quote?.o;
-            
+
             if (!currentPrice && intradayCandles && intradayCandles.meta) {
-                currentPrice = intradayCandles.meta.regularMarketPrice || intradayCandles.c[intradayCandles.c.length - 1];
+                currentPrice = intradayCandles.meta.regularMarketPrice || getLastValidNumber(intradayCandles.c);
             }
             if (!openPrice && intradayCandles && intradayCandles.meta) {
                 openPrice = intradayCandles.meta.chartPreviousClose;
             }
-            
+
             currentPrice = currentPrice || 0;
             openPrice = openPrice || 0;
 
@@ -436,109 +1091,307 @@ HTML
             const diffSign = priceDiff > 0 ? '+' : (priceDiff < 0 ? '-' : '');
             const diffColor = priceDiff > 0 ? 'text-green-400' : (priceDiff < 0 ? 'text-red-400' : 'text-slate-400');
 
+            // --- PARSE SESSIONS ---
             let preMarketHTML = '';
-            if (intradayCandles && intradayCandles.s === 'ok' && intradayCandles.t && intradayCandles.t.length > 0) {
-                const lastTimestamp = intradayCandles.t[intradayCandles.t.length - 1];
-                const latestDate = new Date(lastTimestamp * 1000);
-                
-                const dateStr = latestDate.toLocaleDateString('en-US', { timeZone: 'America/New_York' });
-                const preMarketStart = new Date(`${dateStr} 04:00:00 GMT-0400`).getTime() / 1000;
-                const preMarketEnd = new Date(`${dateStr} 09:30:00 GMT-0400`).getTime() / 1000;
-
-                let preHigh = -Infinity, preLow = Infinity, preClose = null;
-
-                for (let i = 0; i < intradayCandles.t.length; i++) {
-                    const time = intradayCandles.t[i];
-                    if (time >= preMarketStart && time < preMarketEnd) {
-                        if (intradayCandles.h[i] && intradayCandles.h[i] > preHigh) preHigh = intradayCandles.h[i];
-                        if (intradayCandles.l[i] && intradayCandles.l[i] < preLow) preLow = intradayCandles.l[i];
-                        if (intradayCandles.c[i] !== null && !isNaN(intradayCandles.c[i])) {
-                            preClose = intradayCandles.c[i];
-                        }
-                    }
-                }
-
-                if (preClose !== null && preHigh !== -Infinity && preLow !== Infinity) {
-                    preMarketHTML = `
-                        <div class="flex items-center justify-between text-xs mb-4 bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/50 w-full mt-2">
-                            <span class="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Pre-Market <span class="text-[9px] text-slate-500 normal-case">(H/L/C)</span></span>
-                            <div class="flex items-center space-x-3 font-medium">
-                                <span class="text-[10px] text-slate-500">H: <span class="text-slate-300">$${preHigh.toFixed(2)}</span></span>
-                                <span class="text-[10px] text-slate-500">L: <span class="text-slate-300">$${preLow.toFixed(2)}</span></span>
-                                <span class="text-[10px] text-slate-500">C: <span class="text-cyan-400 font-bold">$${preClose.toFixed(2)}</span></span>
-                            </div>
-                        </div>
-                    `;
-                }
-            }
-
+            let intradayRangeHTML = '';
+            let vpSupportResHTML = '';
+            let gapHTML = '';
+            let mrsBadgeHTML = '';
             let vwapHTML = `<span class="text-slate-500 font-normal ml-1">N/A</span>`;
             let dtSignalHTML = `<span class="text-[10px] font-extrabold text-slate-500 bg-slate-800/50 px-2 py-0.5 rounded border border-slate-700/50 tracking-wider border-dashed" title="Waiting for data stream">Awaiting Stream</span>`;
 
             if (intradayCandles && intradayCandles.s === 'ok' && intradayCandles.t && intradayCandles.t.length > 0) {
-                const lastCandleDate = new Date(intradayCandles.t[intradayCandles.t.length - 1] * 1000).toDateString();
+                const lastTimestamp = intradayCandles.t[intradayCandles.t.length - 1];
+                const latestDateKey = getEasternParts(lastTimestamp).dateKey;
+
+                let preHigh = -Infinity, preLow = Infinity, preClose = null;
+                let regHigh = -Infinity, regLow = Infinity, regOpen = null;
                 let cumVolPrice = 0, cumVol = 0;
 
+                const rthBars = [];
+                const rthByDay = new Map();
+                const vpBarsByDay = new Map();
+
                 for (let i = 0; i < intradayCandles.t.length; i++) {
-                    if (new Date(intradayCandles.t[i] * 1000).toDateString() === lastCandleDate) {
-                        const h = intradayCandles.h[i] || 0, l = intradayCandles.l[i] || 0, c = intradayCandles.c[i] || 0, v = intradayCandles.v[i] || 0;
-                        if (v > 0) {
-                            cumVolPrice += ((h + l + c) / 3) * v;
-                            cumVol += v;
+                    const t = intradayCandles.t[i];
+                    const o = intradayCandles.o ? intradayCandles.o[i] : null;
+                    const h = intradayCandles.h[i];
+                    const l = intradayCandles.l[i];
+                    const c = intradayCandles.c[i];
+                    const v = intradayCandles.v[i] || 0;
+
+                    if (c === null || c === undefined || isNaN(c) || h === null || l === null) continue;
+
+                    const et = getEasternParts(t);
+
+                    // Pre-Market + Open/Intraday (04:00 - 16:00 ET) for Volume Profile
+                    if (et.minutesFromMidnight >= 240 && et.minutesFromMidnight < 960) {
+                        if (!vpBarsByDay.has(et.dateKey)) vpBarsByDay.set(et.dateKey, []);
+                        vpBarsByDay.get(et.dateKey).push({ t, o: o ?? c, h, l, c, v });
+                    }
+
+                    // Pre-Market (04:00 - 09:30 ET)
+                    if (et.dateKey === latestDateKey && et.minutesFromMidnight >= 240 && et.minutesFromMidnight < 570) {
+                        if (h > preHigh) preHigh = h;
+                        if (l < preLow) preLow = l;
+                        preClose = c;
+                    }
+
+                    // RTH (09:30 - 16:00 ET)
+                    if (et.minutesFromMidnight >= 570 && et.minutesFromMidnight < 960) {
+                        rthBars.push({ t, o: o ?? c, h, l, c, v, dateKey: et.dateKey });
+
+                        if (!rthByDay.has(et.dateKey)) {
+                            rthByDay.set(et.dateKey, { open: o ?? c, high: h, low: l, close: c });
+                        } else {
+                            const dayStats = rthByDay.get(et.dateKey);
+                            if (h > dayStats.high) dayStats.high = h;
+                            if (l < dayStats.low) dayStats.low = l;
+                            dayStats.close = c;
+                        }
+
+                        if (et.dateKey === latestDateKey) {
+                            if (regOpen === null) regOpen = o ?? c;
+                            if (h > regHigh) regHigh = h;
+                            if (l < regLow) regLow = l;
+                        }
+                    }
+
+                    // Intraday VWAP
+                    if (et.dateKey === latestDateKey && v > 0) {
+                        cumVolPrice += ((h + l + c) / 3) * v;
+                        cumVol += v;
+                    }
+                }
+
+                // 1. MRS+ (15m RTH) Signal Badge
+                const mrs = computeMRSPlus(rthBars);
+                if (mrs.state === 'LE') {
+                    mrsBadgeHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black tracking-wider bg-lime-400/15 text-lime-300 border border-lime-400/50 shadow-[0_0_10px_rgba(163,230,53,0.25)]" title="${mrs.tooltip}">MRS+ LE</span>`;
+                } else if (mrs.state === 'SE') {
+                    mrsBadgeHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black tracking-wider bg-red-500/15 text-red-400 border border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.25)]" title="${mrs.tooltip}">MRS+ SE</span>`;
+                }
+
+                // 2. Pre-Market H/L/C Block
+                if (preClose !== null && preHigh !== -Infinity && preLow !== Infinity) {
+                    preMarketHTML = `
+                        <div class="flex items-center justify-between text-xs bg-slate-900/60 px-2.5 py-2 rounded-lg border border-slate-700/50 w-full mt-2">
+                            <span class="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Pre-Mkt <span class="text-[9px] text-slate-500 normal-case">(H/L/C)</span></span>
+                            <div class="flex items-center space-x-2.5 font-mono-code text-[11px]">
+                                <span class="text-slate-500">H:<span class="text-slate-200 ml-0.5">$${preHigh.toFixed(2)}</span></span>
+                                <span class="text-slate-500">L:<span class="text-slate-200 ml-0.5">$${preLow.toFixed(2)}</span></span>
+                                <span class="text-slate-500">C:<span class="text-cyan-400 font-bold ml-0.5">$${preClose.toFixed(2)}</span></span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 3. Intraday RTH High / Low Range Bar
+                if (regHigh !== -Infinity && regLow !== Infinity) {
+                    const span = regHigh - regLow;
+                    const posPct = span > 0 ? Math.max(0, Math.min(100, ((currentPrice - regLow) / span) * 100)) : 50;
+                    intradayRangeHTML = `
+                        <div class="bg-slate-900/60 px-2.5 py-2 rounded-lg border border-slate-700/50 w-full mt-2">
+                            <div class="flex items-center justify-between text-[10px] mb-1.5">
+                                <span class="text-slate-400 uppercase tracking-widest font-bold">Intraday H/L</span>
+                                <div class="font-mono-code text-[11px] space-x-2">
+                                    <span class="text-slate-500">L:<span class="text-red-300 ml-0.5">$${regLow.toFixed(2)}</span></span>
+                                    <span class="text-slate-500">H:<span class="text-green-300 ml-0.5">$${regHigh.toFixed(2)}</span></span>
+                                </div>
+                            </div>
+                            <div class="relative h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-red-500/70 via-cyan-400/70 to-green-400/70 rounded-full" style="width: ${posPct.toFixed(1)}%"></div>
+                                <div class="absolute top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white shadow" style="left: calc(${posPct.toFixed(1)}% - 4px)"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 4. Support / Resistance via Pre-Market + Open / Intraday Volume Profile (04:00 - 16:00 ET)
+                const sortedVpDays = Array.from(vpBarsByDay.keys()).sort();
+                let vp = null;
+                let vpSessionTag = 'PRE+RTH';
+
+                if (vpBarsByDay.has(latestDateKey)) {
+                    vp = computeVolumeProfile(vpBarsByDay.get(latestDateKey));
+                }
+                if (!vp && sortedVpDays.length > 0) {
+                    for (let d = sortedVpDays.length - 1; d >= 0; d--) {
+                        const candidate = computeVolumeProfile(vpBarsByDay.get(sortedVpDays[d]));
+                        if (candidate) {
+                            vp = candidate;
+                            vpSessionTag = sortedVpDays[d] === latestDateKey ? 'PRE+RTH' : 'PREV VP';
+                            break;
                         }
                     }
                 }
-                
+
+                if (vp) {
+                    const vpTooltip = `Volume Profile (${vpSessionTag}, 04:00–16:00 ET, 70% Value Area) | POC: $${vp.poc.toFixed(2)} | VAL: $${vp.val.toFixed(2)} | VAH: $${vp.vah.toFixed(2)}`;
+                    const tagColor = vpSessionTag === 'PREV VP' ? 'text-amber-400' : 'text-cyan-400/90';
+
+                    // Highlight the anatomy row nearest to the current live price
+                    let closestIdx = -1;
+                    let minDist = Infinity;
+                    if (vp.anatomy && currentPrice > 0) {
+                        vp.anatomy.forEach((row, idx) => {
+                            const d = Math.abs(currentPrice - row.price);
+                            if (d < minDist) {
+                                minDist = d;
+                                closestIdx = idx;
+                            }
+                        });
+                    }
+
+                    const anatomyRowsHTML = (vp.anatomy || []).map((row, idx) => {
+                        const isLiveZone = idx === closestIdx;
+                        const trackClass = row.isPoc
+                            ? 'h-3.5 bg-amber-500/15 border border-amber-500/40'
+                            : 'h-3 bg-slate-800/80';
+                        const liveDot = isLiveZone
+                            ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 ml-1 align-middle" title="Live price ($${currentPrice.toFixed(2)}) nearest this level"></span>`
+                            : '';
+                        return `
+                            <div class="grid grid-cols-[54px_1fr_58px] items-center gap-1.5 text-[9px] leading-none">
+                                <span class="font-mono-code font-bold ${row.textClass} text-right">$${row.price.toFixed(2)}</span>
+                                <div class="w-full ${trackClass} rounded overflow-hidden flex items-center">
+                                    <div class="h-full ${row.barClass} rounded" style="width: ${row.pct}%;"></div>
+                                </div>
+                                <span class="font-bold ${row.textClass} truncate">${row.label}${liveDot}</span>
+                            </div>
+                        `;
+                    }).join('');
+
+                    vpSupportResHTML = `
+                        <div class="bg-slate-900/60 px-2.5 py-2 rounded-lg border border-slate-700/50 w-full mt-2" title="${vpTooltip}">
+                            <div class="flex items-center justify-between text-[10px] mb-1">
+                                <span class="text-slate-400 uppercase tracking-widest font-bold">Support / Resistance <span class="text-[9px] ${tagColor} font-mono-code">(${vpSessionTag})</span></span>
+                                <span class="text-[10px] text-amber-300 font-mono-code font-bold">POC: $${vp.poc.toFixed(2)}</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1 text-center font-mono-code text-[10px]">
+                                <div class="bg-green-950/30 border border-green-500/20 rounded py-1">
+                                    <div class="text-[9px] text-green-400/80 font-bold">S2 Low</div>
+                                    <div class="text-slate-200">$${vp.profileLow.toFixed(2)}</div>
+                                </div>
+                                <div class="bg-green-950/40 border border-green-500/35 rounded py-1">
+                                    <div class="text-[9px] text-green-400 font-bold">S1 VAL</div>
+                                    <div class="text-slate-100 font-semibold">$${vp.val.toFixed(2)}</div>
+                                </div>
+                                <div class="bg-red-950/40 border border-red-500/35 rounded py-1">
+                                    <div class="text-[9px] text-red-400 font-bold">R1 VAH</div>
+                                    <div class="text-slate-100 font-semibold">$${vp.vah.toFixed(2)}</div>
+                                </div>
+                                <div class="bg-red-950/30 border border-red-500/20 rounded py-1">
+                                    <div class="text-[9px] text-red-400/80 font-bold">R2 High</div>
+                                    <div class="text-slate-200">$${vp.profileHigh.toFixed(2)}</div>
+                                </div>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-slate-800/80">
+                                <div class="flex items-center justify-between text-[9px] mb-1.5">
+                                    <span class="text-slate-400 uppercase tracking-widest font-bold">Volume Profile Anatomy</span>
+                                    <span class="text-cyan-400/80 font-mono-code">● = Live Price</span>
+                                </div>
+                                <div class="space-y-1">
+                                    ${anatomyRowsHTML}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 5. Gap Level Calculation (Today's Open vs Prior RTH Close)
+                const sortedDays = Array.from(rthByDay.keys()).sort();
+                let prevDayKey = null;
+                if (sortedDays.length >= 2 && sortedDays[sortedDays.length - 1] === latestDateKey) {
+                    prevDayKey = sortedDays[sortedDays.length - 2];
+                } else if (sortedDays.length >= 1 && sortedDays[sortedDays.length - 1] !== latestDateKey) {
+                    prevDayKey = sortedDays[sortedDays.length - 1];
+                }
+
+                if (prevDayKey) {
+                    const prev = rthByDay.get(prevDayKey);
+                    const refOpen = openPrice > 0 ? openPrice : (regOpen || currentPrice);
+                    const pdc = prev.close;
+                    if (pdc > 0 && refOpen > 0) {
+                        const gapVal = refOpen - pdc;
+                        const gapPct = (gapVal / pdc) * 100;
+                        const gapSign = gapVal > 0 ? '+' : (gapVal < 0 ? '-' : '');
+                        const isGapFilled = (regLow !== Infinity && regHigh !== -Infinity) && (regLow <= pdc && regHigh >= pdc);
+                        const gapColor = gapVal > 0 ? 'text-green-400' : (gapVal < 0 ? 'text-red-400' : 'text-slate-400');
+                        const gapStatusBadge = Math.abs(gapPct) < 0.05
+                            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-400">FLAT</span>`
+                            : (isGapFilled
+                                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">FILLED</span>`
+                                : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">OPEN GAP</span>`);
+
+                        gapHTML = `
+                            <div class="flex items-center justify-between text-xs bg-slate-900/60 px-2.5 py-2 rounded-lg border border-slate-700/50 w-full mt-2">
+                                <span class="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Gap <span class="text-[9px] text-slate-500 font-mono-code normal-case">(PDC $${pdc.toFixed(2)})</span></span>
+                                <div class="flex items-center space-x-2 font-mono-code text-[11px]">
+                                    <span class="${gapColor} font-bold">${gapSign}$${Math.abs(gapVal).toFixed(2)} (${gapSign}${Math.abs(gapPct).toFixed(2)}%)</span>
+                                    ${gapStatusBadge}
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                // 6. VWAP Price & 9-EMA Convergence
                 if (cumVol > 0) {
                     const vwap = cumVolPrice / cumVol;
                     const isAbove = currentPrice >= vwap;
                     const vClass = isAbove ? 'text-green-400 bg-green-900/30' : 'text-red-400 bg-red-900/30';
                     const vLabel = isAbove ? '▲ ABOVE' : '▼ BELOW';
 
-                    let ema9 = intradayCandles.c[0] || currentPrice, prevEma9 = ema9; 
+                    let ema9 = intradayCandles.c[0] || currentPrice, prevEma9 = ema9;
                     const k = 2 / (9 + 1);
                     for (let i = 1; i < intradayCandles.c.length; i++) {
                         if (intradayCandles.c[i] !== null && !isNaN(intradayCandles.c[i])) {
-                            prevEma9 = ema9; 
+                            prevEma9 = ema9;
                             ema9 = (intradayCandles.c[i] * k) + (ema9 * (1 - k));
                         }
                     }
 
                     let isTrendingUp = false, hasIncreasedVolume = false;
-                    if (intradayCandles.c && intradayCandles.c.length >= 2) {
-                        const lastClose = intradayCandles.c[intradayCandles.c.length - 1], prevClose = intradayCandles.c[intradayCandles.c.length - 2];
-                        const lastVol = intradayCandles.v[intradayCandles.v.length - 1] || 0, prevVol = intradayCandles.v[intradayCandles.v.length - 2] || 0;
+                    if (rthBars.length >= 2) {
+                        const lastClose = rthBars[rthBars.length - 1].c;
+                        const prevClose = rthBars[rthBars.length - 2].c;
+                        const lastVol = rthBars[rthBars.length - 1].v;
+                        const prevVol = rthBars[rthBars.length - 2].v;
                         isTrendingUp = (currentPrice > lastClose) || (lastClose > prevClose);
                         hasIncreasedVolume = lastVol > prevVol;
                     } else {
                         isTrendingUp = currentPrice > openPrice;
                         hasIncreasedVolume = true;
                     }
-                    
+
                     const diffPct = Math.abs(ema9 - vwap) / vwap;
                     const isMomentumUpConverging = (ema9 < vwap) && (ema9 > prevEma9) && (diffPct <= 0.004);
-                    
+
                     if (isMomentumUpConverging) {
-                        dtSignalHTML = `<span class="text-[10px] font-extrabold text-fuchsia-400 bg-fuchsia-400/10 px-2 py-0.5 rounded border border-fuchsia-400/30 tracking-wider animate-pulse" title="9EMA curling up towards VWAP from below">MOMENTUM UP ⇡ CONVERGING</span>`;
+                        dtSignalHTML = `<span class="text-[10px] font-extrabold text-fuchsia-400 bg-fuchsia-400/10 px-2 py-0.5 rounded border border-fuchsia-400/30 tracking-wider animate-pulse" title="9EMA curling up towards VWAP from below">MOMENTUM UP ⇡</span>`;
                     } else if (!isAbove && (ema9 < vwap) && isTrendingUp && hasIncreasedVolume) {
-                        dtSignalHTML = `<span class="text-[10px] font-extrabold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/30 tracking-wider animate-pulse" title="9EMA < VWAP & High Vol Convergence">DAY TRADE BUY Range</span>`;
+                        dtSignalHTML = `<span class="text-[10px] font-extrabold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/30 tracking-wider animate-pulse" title="9EMA < VWAP & High Vol Convergence">BUY Range</span>`;
                     } else {
-                        dtSignalHTML = `<span class="text-[10px] font-extrabold text-slate-400 bg-slate-800/50 px-2 py-0.5 rounded border border-slate-700 tracking-wider">Out of Buy Range</span>`;
+                        dtSignalHTML = `<span class="text-[10px] font-extrabold text-slate-400 bg-slate-800/50 px-2 py-0.5 rounded border border-slate-700 tracking-wider">Out of Range</span>`;
                     }
 
-                    vwapHTML = `<span class="text-white font-bold ml-1">$${vwap.toFixed(2)}</span><span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-extrabold ${vClass}">${vLabel}</span>`;
+                    vwapHTML = `<span class="text-white font-bold ml-1">$${vwap.toFixed(2)}</span><span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold ${vClass}">${vLabel}</span>`;
                 }
             }
 
             const compName = companyNames[symbol] || 'Market Asset';
             const logoSrc = `https://ui-avatars.com/api/?name=${symbol}&background=1e293b&color=38bdf8&bold=true&font-size=0.33`;
 
-            cardEl.className = `bg-slate-800/80 rounded-2xl p-5 flex flex-col card-transition backdrop-blur-sm border-t border-l border-white/5 relative h-full justify-start ${shadowClass}`;
+            cardEl.className = `bg-slate-800/80 rounded-2xl p-4 flex flex-col card-transition backdrop-blur-sm border-t border-l border-white/5 relative h-full justify-start ${shadowClass}`;
             cardEl.innerHTML = `
-                <div class="flex items-center space-x-3 w-full mb-3">
-                    <img src="${logoSrc}" alt="${symbol}" class="w-12 h-12 rounded-full bg-slate-900 object-contain p-1 border border-slate-600 flex-shrink-0">
+                <div class="flex items-center space-x-3 w-full mb-2">
+                    <img src="${logoSrc}" alt="${symbol}" class="w-11 h-11 rounded-full bg-slate-900 object-contain p-1 border border-slate-600 flex-shrink-0">
                     <div class="overflow-hidden flex-1">
-                        <h3 class="text-xl font-extrabold text-white tracking-tight leading-none">${symbol}</h3>
+                        <div class="flex items-center space-x-2">
+                            <h3 class="text-xl font-extrabold text-white tracking-tight leading-none">${symbol}</h3>
+                            ${mrsBadgeHTML}
+                        </div>
                         <p class="text-[11px] text-slate-400 truncate w-full mt-1" title="${compName}">${compName}</p>
                     </div>
                     <div class="text-right flex-shrink-0">
@@ -547,33 +1400,40 @@ HTML
                             <span class="text-lg ${arrowColor} pb-1">${arrow}</span>
                         </div>
                         <p class="text-[11px] font-semibold text-cyan-400 uppercase tracking-wider">
-                            Open: <span class="text-white">$${openPrice.toFixed(2)}</span> 
+                            Open: <span class="text-white">$${openPrice.toFixed(2)}</span>
                             <span class="${diffColor} font-bold ml-1">(${diffSign}$${Math.abs(priceDiff).toFixed(2)})</span>
                         </p>
                     </div>
                 </div>
                 ${preMarketHTML}
-                <div class="flex items-center justify-between text-xs mt-4 bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/50 w-full mt-auto">
-                    <span class="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Interday VWAP</span>
+                ${intradayRangeHTML}
+                ${vpSupportResHTML}
+                ${gapHTML}
+                <div class="flex items-center justify-between text-xs mt-2 bg-slate-900/60 px-2.5 py-2 rounded-lg border border-slate-700/50 w-full mt-auto">
+                    <span class="text-slate-400 uppercase tracking-widest text-[10px] font-bold">VWAP Price</span>
                     ${dtSignalHTML}
                     <div class="flex items-center">${vwapHTML}</div>
                 </div>
             `;
         }
 
-        initializeUI();
+        // --- 7. BOOTSTRAP ON LOAD ---
+        window.addEventListener('load', () => {
+            initPortfolioChart();
+            initializeUI();
 
-        setInterval(() => {
-            const autoRefresh = document.getElementById('autoRefresh');
-            if (autoRefresh && autoRefresh.checked && !isProcessingFinnhub && !isProcessingYahoo) {
-                const progEl = document.getElementById('progressText');
-                if(progEl) { progEl.innerText = 'Auto-refreshing matrix...'; progEl.className = 'text-sm font-semibold text-cyan-400 animate-pulse'; }
-                loadedSymbols = 0;
-                for (const [groupName, symbols] of Object.entries(stockGroups)) {
-                    for (const symbol of symbols) { loadStockData(symbol, groupName); }
+            setInterval(() => {
+                const autoRefresh = document.getElementById('autoRefresh');
+                if (autoRefresh && autoRefresh.checked && !isProcessingFinnhub && !isProcessingYahoo) {
+                    const progEl = document.getElementById('progressText');
+                    if (progEl) {
+                        progEl.innerText = 'Auto-refreshing matrix...';
+                        progEl.className = 'text-sm font-semibold text-cyan-400 animate-pulse';
+                    }
+                    loadAllUniqueStocks();
                 }
-            }
-        }, 300000);
+            }, 300000);
+        });
     </script>
 </body>
 </html>
