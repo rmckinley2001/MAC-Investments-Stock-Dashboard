@@ -1,11 +1,11 @@
-MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
+MAC INVESTING LLC STOCK DASHBOARD V8.1 DECEMBER 2026
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MAC Investments Stock Dashboard - V7.9</title>
+    <title>MAC Investments Stock Dashboard - V8.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js for the $100K Portfolio Doughnut Chart -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -48,13 +48,21 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                     Market Intelligence Matrix
                 </h1>
                 <p class="text-slate-400 text-xs sm:text-sm mt-1">
-                    V7.9: Pre-Market, Intraday H/L, Volume Profile S&amp;R (POC/VAL/VAH), Gaps, VWAP &amp; MRS+ (15m RTH)
+                    V8.0: Pre-Market, Intraday H/L, Volume Profile S&amp;R (POC/VAL/VAH), Gaps, VWAP &amp; MRS+ (15m RTH)
                 </p>
             </div>
-            <div class="flex flex-wrap items-center justify-center gap-4 bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-700/50">
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-700/50">
                 <span id="progressText" class="text-sm font-semibold text-cyan-400 animate-pulse">Initializing Queue...</span>
+                <span id="refreshCountdown" class="text-xs font-mono-code text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700/60">Next: 05:00</span>
+                <button
+                    type="button"
+                    onclick="triggerRefresh('Manual refresh...')"
+                    class="px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition-colors"
+                >
+                    Refresh Now
+                </button>
                 <label class="flex items-center space-x-2 cursor-pointer group">
-                    <input type="checkbox" id="autoRefresh" class="form-checkbox rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500 focus:ring-offset-slate-900 transition duration-150 ease-in-out">
+                    <input type="checkbox" id="autoRefresh" checked class="form-checkbox rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500 focus:ring-offset-slate-900 transition duration-150 ease-in-out">
                     <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Auto-Refresh (5m)</span>
                 </label>
             </div>
@@ -93,7 +101,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                             <h3 class="font-bold text-slate-200">Core Broad-Market Growth</h3>
                             <span class="text-blue-400 font-black bg-blue-500/10 px-2 py-0.5 rounded text-sm">60% ($60K)</span>
                         </div>
-                        <p class="text-xs text-slate-400 font-mono-code mt-1">SPY, QQQ, SOXX, SMH, SRVR, DTCR, AIAIQ, CHAT, AIS, BAI</p>
+                        <p class="text-xs text-slate-400 font-mono-code mt-1">SPY, QQQ</p>
                     </div>
 
                     <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-purple-500">
@@ -421,6 +429,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
 
         // --- 2. LIVE STOCK ENGINE ---
         const API_KEY = 'd9pm1shr01qi2fkvbi30d9pm1shr01qi2fkvbi3g';
+        const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 
         const stockGroups = {
             "Morgan Stanley - Bullish Picks Dec 2026": [
@@ -431,8 +440,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             "Magnificent 7": ["AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA", "NVDA"],
             "Core Broad-Market Growth (Indices)": ["SPY", "QQQ"],
             "Core Tech Moats - Computer Hardware & Memory Chips": ["AVGO", "AMD", "TSM", "CSCO", "ORCL", "INTC", "DELL", "ANET"],
-            "Core Broad-Market Growth - Semiconductor / Tech / Infrastructure ETFs": ["SOXX", "SMH", "AIAIQ", "CHAT", "AIS", "BAI"],
-            "Memory / NAND Storage Cap + ETFs": ["MU", "WDC", "STX", "SNDK", "SKHY", "P", "NTAP", "DRAM", "DISK", "KMEM", "HBMX"],
+            "Memory / NAND Storage Cap + ETFs": ["MU", "WDC", "STX", "SNDK", "SKHY", "P", "NTAP"],
             "Aerospace & Defense": ["LMT", "RTX", "SPCX", "GE", "RKLB"],
             "Utilities & Nuclear & Micro-Nuclear SMR": ["SMR", "CEG", "OKLO", "LEU", "VST", "TLN"],
             "Uranium & Nuclear Fuel Suppliers": ["CCJ", "UEC", "UUUU", "DNN", "NXE", "URG", "EU"],
@@ -441,33 +449,28 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             "Hyperscalers & Cloud Providers": ["ORCL", "IBM", "CRM"],
             "Power & Industrial Infrastructure": ["VRT", "ETN", "EQIX", "DLR", "CEG"],
             "Electrical-Power / Equipment Group": ["AME", "NVT", "ETN"],
-            "Elec-Semiconductor Mfg Group": ["AMD", "CRDO", "MRVL", "ARM", "INTC", "QRVO"],
+            "Elec-Semiconductor Mfg Group": ["AMD", "CRDO", "MRVL", "ARM", "INTC"],
             "Energy-Alternative / Other Group": ["BE", "GEV", "ENTL", "REX", "FCEL"],
             "Computer Software - Enterprise Group": ["DDOG", "NET", "SNOW", "PLTR"],
             "Healthcare - Large Cap": ["LLY", "UNH", "JNJ"],
             "Consumer Cyclical - Large Cap": ["HD", "MCD", "NKE", "SBUX", "LOW"],
             "Consumer Defensive - Large Cap": ["WMT", "PG", "COST", "KO", "PEP"],
             "Financials - Large Cap": ["JPM", "V", "MA", "BAC", "WFC"],
-            "Internet - Network": ["NBIS", "FFIV"],
-            "Memory Thematic ETFs": ["DRAM", "DISK", "KMEM", "HBMX"]
+            "Internet - Network": ["NBIS", "FFIV"]
         };
 
         const companyNames = {
             "AAPL": "Apple Inc.", "MSFT": "Microsoft", "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta Platforms", "TSLA": "Tesla", "NVDA": "NVIDIA",
             "SPY": "SPDR S&P 500 ETF", "QQQ": "Invesco QQQ Trust", "DJI": "Dow Jones Industrial Average", "NYA": "NYSE Composite", "NDX": "Nasdaq 100",
             "NTAP": "NetApp", "DELL": "Dell Technologies", "RMBS": "Rambus", "SNDK": "SanDisk", "SMCI": "Super Micro Computer", "P": "Pandora", "MU": "Micron Technology", "WDC": "Western Digital", "STX": "Seagate Technology", "BLZE": "Backblaze", "HPQ": "HP Inc.",
-            "SKHY": "SK Hynix Inc.", "DRAM": "DRAM Thematic ETF", "DISK": "Storage & Disk ETF", "KMEM": "Memory Thematic ETF", "HBMX": "HBM Memory ETF",
-            "LMT": "Lockheed Martin", "RTX": "RTX Corp", "SPCX": "SpaceX ETF", "GE": "General Electric", "RKLB": "Rocket Lab",
+            "SKHY": "SK Hynix Inc.", "LMT": "Lockheed Martin", "RTX": "RTX Corp", "SPCX": "SpaceX ETF", "GE": "General Electric", "RKLB": "Rocket Lab",
             "SMR": "NuScale Power", "CEG": "Constellation Energy", "OKLO": "Oklo Inc", "LEU": "Centrus Energy", "TLN": "Talen Energy", "VST": "Vistra Corp",
             "CCJ": "Cameco Corp", "UEC": "Uranium Energy Corp", "UUUU": "Energy Fuels Inc", "DNN": "Denison Mines", "NXE": "NexGen Energy", "URG": "Ur-Energy", "EU": "enCore Energy",
             "KLAC": "KLA Corp", "TSM": "Taiwan Semiconductor", "LRCX": "Lam Research", "AMAT": "Applied Materials", "AEHR": "Aehr Test Systems", "TER": "Teradyne", "AVGO": "Broadcom", "ASML": "ASML Holding", "ONTO": "Onto Innovation",
             "EQIX": "Equinix", "DLR": "Digital Realty", "IRM": "Iron Mountain", "AMT": "American Tower",
             "ORCL": "Oracle", "IBM": "IBM", "CRM": "Salesforce", "VRT": "Vertiv Holdings", "PWR": "Quanta Services", "HPE": "Hewlett Packard Enterprise",
             "AME": "AMETEK", "NVT": "nVent Electric", "ETN": "Eaton", "CSCO": "Cisco Systems", "ANET": "Arista Networks",
-            "SOXX": "iShares Semiconductor ETF", "SMH": "VanEck Semiconductor ETF", "CHAT": "Roundhill Generative AI ETF",
-            "AIAIQ": "AI & Infrastructure ETF", "AIS": "AI Supercycle ETF", "BAI": "iShares A.I. Innovation & Tech ETF",
-            "SRVR": "Pacer Data & Infrastructure REIT ETF", "DTCR": "Global X Data Center & Digital Infra ETF",
-            "AMD": "Advanced Micro Devices", "CRDO": "Credo Technology", "MRVL": "Marvell Technology", "ARM": "Arm Holdings", "INTC": "Intel", "QRVO": "Qorvo",
+            "AMD": "Advanced Micro Devices", "CRDO": "Credo Technology", "MRVL": "Marvell Technology", "ARM": "Arm Holdings", "INTC": "Intel",
             "BE": "Bloom Energy", "GEV": "GE Vernova", "ENTL": "Entel", "REX": "REX American Resources", "FCEL": "FuelCell Energy",
             "DDOG": "Datadog", "NET": "Cloudflare", "SNOW": "Snowflake", "PLTR": "Palantir",
             "LLY": "Eli Lilly", "UNH": "UnitedHealth", "JNJ": "Johnson & Johnson",
@@ -489,6 +492,14 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
 
         const totalUniqueSymbols = symbolToGroups.size;
         let loadedSymbols = 0;
+        let isBatchRunning = false;
+        let nextRefreshAt = null;
+        let refreshTimerId = null;
+        let countdownIntervalId = null;
+
+        // Retain last-known-good feeds so Volume Profile levels & bars never vanish on a transient refresh error
+        const quoteCache = new Map();
+        const candleCache = new Map();
 
         // DST-safe America/New_York formatter for Pre-Market (04:00–09:30 ET) & RTH (09:30–16:00 ET)
         const etFormatter = new Intl.DateTimeFormat('en-US', {
@@ -523,8 +534,18 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             return null;
         }
 
+        function getFirstValidNumber(arr) {
+            if (!Array.isArray(arr)) return null;
+            for (let i = 0; i < arr.length; i++) {
+                if (arr[i] !== null && arr[i] !== undefined && !isNaN(arr[i])) {
+                    return arr[i];
+                }
+            }
+            return null;
+        }
+
         // --- 3. VOLUME PROFILE ENGINE (PRE-MARKET + OPEN / INTRADAY 04:00–16:00 ET) ---
-        function computeVolumeProfile(bars, numBins = 24, valueAreaPct = 0.70) {
+        function computeVolumeProfile(bars, numBins = 24, valueAreaPct = 0.70, allowTpoFallback = false) {
             if (!bars || bars.length === 0) return null;
 
             let minLow = Infinity;
@@ -534,10 +555,15 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             for (const b of bars) {
                 if (b.l < minLow) minLow = b.l;
                 if (b.h > maxHigh) maxHigh = b.h;
-                totalVol += b.v;
+                totalVol += (b.v > 0 ? b.v : 0);
             }
 
-            if (totalVol <= 0 || minLow === Infinity || maxHigh === -Infinity) return null;
+            // If volume is 0 across all bars and TPO fallback is enabled,
+            // use equal bar weight (1 per candle) so price levels and graphic bars still render reliably.
+            const useUnitWeight = totalVol <= 0 && allowTpoFallback;
+            const effectiveTotalVol = useUnitWeight ? bars.length : totalVol;
+
+            if (effectiveTotalVol <= 0 || minLow === Infinity || maxHigh === -Infinity) return null;
 
             if (maxHigh <= minLow) {
                 return {
@@ -546,7 +572,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                     vah: maxHigh,
                     profileLow: minLow,
                     profileHigh: maxHigh,
-                    totalVol,
+                    totalVol: effectiveTotalVol,
                     anatomy: [
                         { key: 'R2', label: 'R2 High', price: maxHigh, pct: 20, barClass: 'bg-red-400/55', textClass: 'text-red-400', isPoc: false },
                         { key: 'R1', label: 'R1 VAH', price: maxHigh, pct: 55, barClass: 'bg-red-500/85', textClass: 'text-red-300', isPoc: false },
@@ -562,14 +588,15 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             const binSize = (maxHigh - minLow) / numBins;
             const bins = new Array(numBins).fill(0);
 
-            // Distribute each candle's volume proportionally across the price rows it spans
+            // Distribute each candle's volume (or unit TPO weight) proportionally across the price rows it spans
             for (const b of bars) {
-                if (b.v <= 0) continue;
+                const w = useUnitWeight ? 1 : (b.v > 0 ? b.v : 0);
+                if (w <= 0) continue;
                 const bLow = b.l;
                 const bHigh = b.h;
                 if (bHigh <= bLow) {
                     const idx = Math.min(numBins - 1, Math.max(0, Math.floor((b.c - minLow) / binSize)));
-                    bins[idx] += b.v;
+                    bins[idx] += w;
                 } else {
                     const startBin = Math.min(numBins - 1, Math.max(0, Math.floor((bLow - minLow) / binSize)));
                     const endBin = Math.min(numBins - 1, Math.max(0, Math.floor((bHigh - minLow) / binSize)));
@@ -578,7 +605,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                         const rowLow = minLow + idx * binSize;
                         const rowHigh = rowLow + binSize;
                         const overlap = Math.max(0, Math.min(bHigh, rowHigh) - Math.max(bLow, rowLow));
-                        bins[idx] += b.v * (overlap / span);
+                        bins[idx] += w * (overlap / span);
                     }
                 }
             }
@@ -594,7 +621,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             }
 
             // 2. Contiguous 70% Value Area expansion from POC
-            const targetVol = totalVol * valueAreaPct;
+            const targetVol = effectiveTotalVol * valueAreaPct;
             let accVol = bins[pocIdx];
             let loIdx = pocIdx;
             let hiIdx = pocIdx;
@@ -665,7 +692,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                 vah,
                 profileLow: minLow,
                 profileHigh: maxHigh,
-                totalVol,
+                totalVol: effectiveTotalVol,
                 anatomy
             };
         }
@@ -878,7 +905,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
         }
 
         // --- 5. NETWORK QUEUES ---
-        async function fetchWithTimeout(url, timeoutMs = 8000) {
+        async function fetchWithTimeout(url, timeoutMs = 8500) {
             const controller = new AbortController();
             const id = setTimeout(() => controller.abort(), timeoutMs);
             try {
@@ -919,7 +946,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
 
         const yahooQueue = [];
         let isProcessingYahoo = false;
-        const CONCURRENCY_LIMIT = 10;
+        const CONCURRENCY_LIMIT = 6; // Paced to prevent CORS proxy 429 throttling on 5m refreshes
         let activeRequests = 0;
 
         function enqueueYahoo(symbol) {
@@ -945,7 +972,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             isProcessingYahoo = false;
         }
 
-        async function fetchYahooWithRetry(symbol, retries = 3) {
+        async function fetchYahooWithRetry(symbol, retries = 4) {
             let actualSymbol = symbol;
             if (symbol === 'DJI') actualSymbol = '^DJI';
             if (symbol === 'NYA') actualSymbol = '^NYA';
@@ -953,18 +980,20 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
 
             const interval = '15m';
             const range = '1mo';
-            const cb = Date.now();
-            const yfUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${actualSymbol}?interval=${interval}&range=${range}&includePrePost=true&cb=${cb}`;
-
-            const proxies = [
-                `https://api.allorigins.win/raw?url=${encodeURIComponent(yfUrl)}`,
-                `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`
-            ];
+            const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
 
             for (let i = 0; i < retries; i++) {
                 try {
+                    const host = hosts[i % hosts.length];
+                    const cb = `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`;
+                    const yfUrl = `https://${host}/v8/finance/chart/${actualSymbol}?interval=${interval}&range=${range}&includePrePost=true&cb=${cb}`;
+                    const proxies = [
+                        `https://api.allorigins.win/raw?url=${encodeURIComponent(yfUrl)}`,
+                        `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`,
+                        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(yfUrl)}`
+                    ];
                     const proxyUrl = proxies[i % proxies.length];
-                    const response = await fetchWithTimeout(proxyUrl, 7000);
+                    const response = await fetchWithTimeout(proxyUrl, 8500);
 
                     if (!response.ok) throw new Error('Proxy Error');
                     const data = await response.json();
@@ -972,24 +1001,27 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                     if (data && data.chart && data.chart.result && data.chart.result.length > 0) {
                         const result = data.chart.result[0];
                         const indicators = result.indicators.quote[0];
-                        return {
-                            s: 'ok',
-                            t: result.timestamp,
-                            o: indicators.open,
-                            c: indicators.close,
-                            h: indicators.high,
-                            l: indicators.low,
-                            v: indicators.volume,
-                            meta: result.meta
-                        };
+                        if (Array.isArray(result.timestamp) && result.timestamp.length > 0) {
+                            return {
+                                s: 'ok',
+                                t: result.timestamp,
+                                o: indicators.open,
+                                c: indicators.close,
+                                h: indicators.high,
+                                l: indicators.low,
+                                v: indicators.volume,
+                                meta: result.meta,
+                                _cached: false
+                            };
+                        }
                     }
                 } catch (e) { }
-                await new Promise(r => setTimeout(r, 400));
+                await new Promise(r => setTimeout(r, 450 * (i + 1)));
             }
             return null;
         }
 
-        // --- 6. UI INITIALIZATION & RENDERING ---
+        // --- 6. UI INITIALIZATION, REFRESH SCHEDULER & RENDERING ---
         function initializeUI() {
             const dashboardEl = document.getElementById('dashboard');
             let htmlContent = '';
@@ -1022,18 +1054,100 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             loadAllUniqueStocks();
         }
 
+        function clearRefreshSchedule() {
+            if (refreshTimerId) {
+                clearTimeout(refreshTimerId);
+                refreshTimerId = null;
+            }
+            if (countdownIntervalId) {
+                clearInterval(countdownIntervalId);
+                countdownIntervalId = null;
+            }
+            nextRefreshAt = null;
+        }
+
+        function updateCountdownDisplay() {
+            const countdownEl = document.getElementById('refreshCountdown');
+            const autoRefresh = document.getElementById('autoRefresh');
+            if (!countdownEl) return;
+
+            if (!autoRefresh || !autoRefresh.checked) {
+                countdownEl.innerText = 'Paused';
+                return;
+            }
+            if (isBatchRunning) {
+                countdownEl.innerText = 'Fetching...';
+                return;
+            }
+            if (!nextRefreshAt) {
+                countdownEl.innerText = 'Next: 05:00';
+                return;
+            }
+
+            const remainingSec = Math.max(0, Math.ceil((nextRefreshAt - Date.now()) / 1000));
+            const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+            const secs = String(remainingSec % 60).padStart(2, '0');
+            countdownEl.innerText = `Next: ${mins}:${secs}`;
+        }
+
+        function scheduleNextRefresh() {
+            clearRefreshSchedule();
+            const autoRefresh = document.getElementById('autoRefresh');
+            if (!autoRefresh || !autoRefresh.checked) {
+                updateCountdownDisplay();
+                return;
+            }
+
+            nextRefreshAt = Date.now() + REFRESH_INTERVAL_MS;
+            updateCountdownDisplay();
+
+            countdownIntervalId = setInterval(updateCountdownDisplay, 1000);
+            refreshTimerId = setTimeout(() => {
+                triggerRefresh('Auto-refreshing matrix...');
+            }, REFRESH_INTERVAL_MS);
+        }
+
+        function triggerRefresh(statusMessage = 'Refreshing matrix...') {
+            if (isBatchRunning || isProcessingFinnhub || isProcessingYahoo) return;
+            clearRefreshSchedule();
+            const progEl = document.getElementById('progressText');
+            if (progEl) {
+                progEl.innerText = statusMessage;
+                progEl.className = 'text-sm font-semibold text-cyan-400 animate-pulse';
+            }
+            loadAllUniqueStocks();
+        }
+
         function loadAllUniqueStocks() {
+            if (isBatchRunning) return;
+            isBatchRunning = true;
             loadedSymbols = 0;
+            updateCountdownDisplay();
+
             for (const [symbol, groups] of symbolToGroups.entries()) {
                 loadStockData(symbol, groups);
             }
         }
 
         async function loadStockData(symbol, groups) {
-            const [quote, intradayCandles] = await Promise.all([
+            const [freshQuote, freshCandles] = await Promise.all([
                 enqueueFinnhub(`/quote?symbol=${symbol}`),
                 enqueueYahoo(symbol)
             ]);
+
+            // Update last-known-good caches or fall back to cached data on transient refresh failures
+            if (freshQuote && freshQuote.c) {
+                quoteCache.set(symbol, freshQuote);
+            }
+            const quote = (freshQuote && freshQuote.c) ? freshQuote : (quoteCache.get(symbol) || freshQuote);
+
+            let intradayCandles = null;
+            if (freshCandles && freshCandles.s === 'ok' && Array.isArray(freshCandles.t) && freshCandles.t.length > 0) {
+                candleCache.set(symbol, freshCandles);
+                intradayCandles = freshCandles;
+            } else if (candleCache.has(symbol)) {
+                intradayCandles = { ...candleCache.get(symbol), _cached: true };
+            }
 
             for (const groupName of groups) {
                 renderCard(symbol, quote, intradayCandles, groupName);
@@ -1045,12 +1159,17 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             if (loadedSymbols < totalUniqueSymbols) {
                 progEl.innerText = `Updating data... (${loadedSymbols}/${totalUniqueSymbols} unique)`;
             } else {
+                isBatchRunning = false;
                 const timeString = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
                 progEl.innerText = `Updated: ${timeString}`;
                 progEl.className = 'text-sm font-semibold text-green-400 transition-colors duration-500';
 
+                scheduleNextRefresh();
+
                 setTimeout(() => {
-                    progEl.className = 'text-sm font-semibold text-slate-400 transition-colors duration-500';
+                    if (!isBatchRunning && progEl) {
+                        progEl.className = 'text-sm font-semibold text-slate-400 transition-colors duration-500';
+                    }
                 }, 5000);
             }
         }
@@ -1060,57 +1179,21 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             const cardEl = document.getElementById(`card-${safeGroupId}-${symbol}`);
             if (!cardEl) return;
 
-            let currentPrice = quote?.c;
-            let openPrice = quote?.o;
+            // --- PARSE SESSIONS FIRST SO FALLBACK OPEN PRICE CAN USE TODAY'S RTH OPEN ---
+            let preHigh = -Infinity, preLow = Infinity, preClose = null;
+            let regHigh = -Infinity, regLow = Infinity, regOpen = null;
+            let cumVolPrice = 0, cumVol = 0;
+            let latestDateKey = null;
 
-            if (!currentPrice && intradayCandles && intradayCandles.meta) {
-                currentPrice = intradayCandles.meta.regularMarketPrice || getLastValidNumber(intradayCandles.c);
-            }
-            if (!openPrice && intradayCandles && intradayCandles.meta) {
-                openPrice = intradayCandles.meta.chartPreviousClose;
-            }
+            const rthBars = [];
+            const rthByDay = new Map();
+            const vpBarsByDay = new Map();
 
-            currentPrice = currentPrice || 0;
-            openPrice = openPrice || 0;
+            const hasCandles = intradayCandles && intradayCandles.s === 'ok' && intradayCandles.t && intradayCandles.t.length > 0;
 
-            let shadowClass = 'shadow-yellow';
-            let arrow = '⬌';
-            let arrowColor = 'text-yellow-500';
-
-            if (currentPrice > openPrice) {
-                shadowClass = 'shadow-green';
-                arrow = '▲';
-                arrowColor = 'text-green-400';
-            } else if (currentPrice < openPrice) {
-                shadowClass = 'shadow-red';
-                arrow = '▼';
-                arrowColor = 'text-red-400';
-            }
-
-            const priceDiff = currentPrice - openPrice;
-            const diffSign = priceDiff > 0 ? '+' : (priceDiff < 0 ? '-' : '');
-            const diffColor = priceDiff > 0 ? 'text-green-400' : (priceDiff < 0 ? 'text-red-400' : 'text-slate-400');
-
-            // --- PARSE SESSIONS ---
-            let preMarketHTML = '';
-            let intradayRangeHTML = '';
-            let vpSupportResHTML = '';
-            let gapHTML = '';
-            let mrsBadgeHTML = '';
-            let vwapHTML = `<span class="text-slate-500 font-normal ml-1">N/A</span>`;
-            let dtSignalHTML = `<span class="text-[10px] font-extrabold text-slate-500 bg-slate-800/50 px-2 py-0.5 rounded border border-slate-700/50 tracking-wider border-dashed" title="Waiting for data stream">Awaiting Stream</span>`;
-
-            if (intradayCandles && intradayCandles.s === 'ok' && intradayCandles.t && intradayCandles.t.length > 0) {
+            if (hasCandles) {
                 const lastTimestamp = intradayCandles.t[intradayCandles.t.length - 1];
-                const latestDateKey = getEasternParts(lastTimestamp).dateKey;
-
-                let preHigh = -Infinity, preLow = Infinity, preClose = null;
-                let regHigh = -Infinity, regLow = Infinity, regOpen = null;
-                let cumVolPrice = 0, cumVol = 0;
-
-                const rthBars = [];
-                const rthByDay = new Map();
-                const vpBarsByDay = new Map();
+                latestDateKey = getEasternParts(lastTimestamp).dateKey;
 
                 for (let i = 0; i < intradayCandles.t.length; i++) {
                     const t = intradayCandles.t[i];
@@ -1163,7 +1246,49 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                         cumVol += v;
                     }
                 }
+            }
 
+            let currentPrice = quote?.c;
+            let openPrice = quote?.o;
+
+            if (!currentPrice && intradayCandles && intradayCandles.meta) {
+                currentPrice = intradayCandles.meta.regularMarketPrice || getLastValidNumber(intradayCandles.c);
+            }
+            if (!openPrice) {
+                openPrice = regOpen || intradayCandles?.meta?.chartPreviousClose;
+            }
+
+            currentPrice = currentPrice || 0;
+            openPrice = openPrice || 0;
+
+            let shadowClass = 'shadow-yellow';
+            let arrow = '⬌';
+            let arrowColor = 'text-yellow-500';
+
+            if (currentPrice > openPrice) {
+                shadowClass = 'shadow-green';
+                arrow = '▲';
+                arrowColor = 'text-green-400';
+            } else if (currentPrice < openPrice) {
+                shadowClass = 'shadow-red';
+                arrow = '▼';
+                arrowColor = 'text-red-400';
+            }
+
+            const priceDiff = currentPrice - openPrice;
+            const diffSign = priceDiff > 0 ? '+' : (priceDiff < 0 ? '-' : '');
+            const diffColor = priceDiff > 0 ? 'text-green-400' : (priceDiff < 0 ? 'text-red-400' : 'text-slate-400');
+
+            // --- BUILD INDICATOR BLOCKS ---
+            let preMarketHTML = '';
+            let intradayRangeHTML = '';
+            let vpSupportResHTML = '';
+            let gapHTML = '';
+            let mrsBadgeHTML = '';
+            let vwapHTML = `<span class="text-slate-500 font-normal ml-1">N/A</span>`;
+            let dtSignalHTML = `<span class="text-[10px] font-extrabold text-slate-500 bg-slate-800/50 px-2 py-0.5 rounded border border-slate-700/50 tracking-wider border-dashed" title="Waiting for data stream">Awaiting Stream</span>`;
+
+            if (hasCandles) {
                 // 1. MRS+ (15m RTH) Signal Badge
                 const mrs = computeMRSPlus(rthBars);
                 if (mrs.state === 'LE') {
@@ -1225,10 +1350,22 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                         }
                     }
                 }
+                // Final TPO fallback if candle stream has price bars but 0 reported volume
+                if (!vp && sortedVpDays.length > 0) {
+                    for (let d = sortedVpDays.length - 1; d >= 0; d--) {
+                        const candidate = computeVolumeProfile(vpBarsByDay.get(sortedVpDays[d]), 24, 0.70, true);
+                        if (candidate) {
+                            vp = candidate;
+                            vpSessionTag = 'TPO VP';
+                            break;
+                        }
+                    }
+                }
 
                 if (vp) {
-                    const vpTooltip = `Volume Profile (${vpSessionTag}, 04:00–16:00 ET, 70% Value Area) | POC: $${vp.poc.toFixed(2)} | VAL: $${vp.val.toFixed(2)} | VAH: $${vp.vah.toFixed(2)}`;
-                    const tagColor = vpSessionTag === 'PREV VP' ? 'text-amber-400' : 'text-cyan-400/90';
+                    const cacheSuffix = intradayCandles._cached ? ' | Cached on last refresh' : '';
+                    const vpTooltip = `Volume Profile (${vpSessionTag}, 04:00–16:00 ET, 70% Value Area) | POC: $${vp.poc.toFixed(2)} | VAL: $${vp.val.toFixed(2)} | VAH: $${vp.vah.toFixed(2)}${cacheSuffix}`;
+                    const tagColor = vpSessionTag === 'PRE+RTH' ? 'text-cyan-400/90' : 'text-amber-400';
 
                     // Highlight the anatomy row nearest to the current live price
                     let closestIdx = -1;
@@ -1336,19 +1473,29 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
                     }
                 }
 
-                // 6. VWAP Price & 9-EMA Convergence
+                // 6. VWAP Price & 9-EMA Convergence (seeded from first valid non-null close)
                 if (cumVol > 0) {
                     const vwap = cumVolPrice / cumVol;
                     const isAbove = currentPrice >= vwap;
                     const vClass = isAbove ? 'text-green-400 bg-green-900/30' : 'text-red-400 bg-red-900/30';
                     const vLabel = isAbove ? '▲ ABOVE' : '▼ BELOW';
 
-                    let ema9 = intradayCandles.c[0] || currentPrice, prevEma9 = ema9;
+                    const firstValidClose = getFirstValidNumber(intradayCandles.c);
+                    let ema9 = firstValidClose !== null ? firstValidClose : currentPrice;
+                    let prevEma9 = ema9;
                     const k = 2 / (9 + 1);
-                    for (let i = 1; i < intradayCandles.c.length; i++) {
-                        if (intradayCandles.c[i] !== null && !isNaN(intradayCandles.c[i])) {
-                            prevEma9 = ema9;
-                            ema9 = (intradayCandles.c[i] * k) + (ema9 * (1 - k));
+                    let seeded = false;
+                    for (let i = 0; i < intradayCandles.c.length; i++) {
+                        const cVal = intradayCandles.c[i];
+                        if (cVal !== null && cVal !== undefined && !isNaN(cVal)) {
+                            if (!seeded) {
+                                ema9 = cVal;
+                                prevEma9 = cVal;
+                                seeded = true;
+                            } else {
+                                prevEma9 = ema9;
+                                ema9 = (cVal * k) + (ema9 * (1 - k));
+                            }
                         }
                     }
 
@@ -1422,17 +1569,17 @@ MAC INVESTING LLC STOCK DASHBOARD V8.0 DECEMBER 2026
             initPortfolioChart();
             initializeUI();
 
-            setInterval(() => {
-                const autoRefresh = document.getElementById('autoRefresh');
-                if (autoRefresh && autoRefresh.checked && !isProcessingFinnhub && !isProcessingYahoo) {
-                    const progEl = document.getElementById('progressText');
-                    if (progEl) {
-                        progEl.innerText = 'Auto-refreshing matrix...';
-                        progEl.className = 'text-sm font-semibold text-cyan-400 animate-pulse';
+            const autoRefresh = document.getElementById('autoRefresh');
+            if (autoRefresh) {
+                autoRefresh.addEventListener('change', () => {
+                    if (autoRefresh.checked) {
+                        if (!isBatchRunning) scheduleNextRefresh();
+                    } else {
+                        clearRefreshSchedule();
+                        updateCountdownDisplay();
                     }
-                    loadAllUniqueStocks();
-                }
-            }, 300000);
+                });
+            }
         });
     </script>
 </body>
