@@ -948,7 +948,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
         }
 
         // --- 5. NETWORK QUEUES ---
-        async function fetchWithTimeout(url, timeoutMs = 5500) {
+        async function fetchWithTimeout(url, timeoutMs = 8000) {
             const controller = new AbortController();
             const id = setTimeout(() => controller.abort(), timeoutMs);
             try {
@@ -976,7 +976,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
             while (finnhubQueue.length > 0) {
                 const { endpoint, resolve } = finnhubQueue.shift();
                 try {
-                    const response = await fetchWithTimeout(`https://finnhub.io/api/v1${endpoint}&token=${API_KEY}`, 5000);
+                    const response = await fetchWithTimeout(`https://finnhub.io/api/v1${endpoint}&token=${API_KEY}`, 6000);
                     resolve(response.ok ? await response.json() : null);
                 } catch (e) {
                     console.error('Finnhub Timeout/Error:', e);
@@ -987,11 +987,36 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
             isProcessingFinnhub = false;
         }
 
-        // Proxy health tracker with 60s circuit-breaker cooldown to eliminate stalls on throttled proxies
+        // Proxy health tracker with 45s circuit-breaker cooldown for GitHub Pages reliability
         const PROXY_DEFINITIONS = [
-            { name: 'allorigins', build: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`, failures: 0, cooldownUntil: 0 },
-            { name: 'corsproxy', build: (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`, failures: 0, cooldownUntil: 0 },
-            { name: 'codetabs', build: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`, failures: 0, cooldownUntil: 0 }
+            {
+                name: 'allorigins-get',
+                build: (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+                unwrap: (json) => (json && typeof json.contents === 'string' ? JSON.parse(json.contents) : json),
+                failures: 0,
+                cooldownUntil: 0
+            },
+            {
+                name: 'corsproxy',
+                build: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+                unwrap: (json) => json,
+                failures: 0,
+                cooldownUntil: 0
+            },
+            {
+                name: 'allorigins-raw',
+                build: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+                unwrap: (json) => json,
+                failures: 0,
+                cooldownUntil: 0
+            },
+            {
+                name: 'codetabs',
+                build: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+                unwrap: (json) => json,
+                failures: 0,
+                cooldownUntil: 0
+            }
         ];
         let yahooRequestCounter = 0;
 
@@ -1007,7 +1032,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
 
         const yahooQueue = [];
         let isProcessingYahoo = false;
-        const CONCURRENCY_LIMIT = 6; // Paced to prevent CORS proxy 429 throttling on 10m refreshes
+        const CONCURRENCY_LIMIT = 4; // Paced to prevent CORS proxy 429 throttling on GitHub Pages
         let activeRequests = 0;
 
         function enqueueYahoo(symbol) {
@@ -1031,8 +1056,8 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
                     const task = yahooQueue.shift();
                     activeRequests++;
                     task().finally(() => { activeRequests--; });
-                    // Brief 120ms stagger prevents burst 429 rate-limits on public CORS proxies
-                    await new Promise(r => setTimeout(r, 120));
+                    // Brief 200ms stagger prevents burst 429 rate-limits on public CORS proxies
+                    await new Promise(r => setTimeout(r, 200));
                 } else {
                     await new Promise(r => setTimeout(r, 50));
                 }
@@ -1040,7 +1065,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
             isProcessingYahoo = false;
         }
 
-        async function fetchYahooWithRetry(symbol, retries = 3) {
+        async function fetchYahooWithRetry(symbol, retries = 4) {
             if (NON_PUBLIC_SYMBOLS.has(symbol)) return null;
 
             let actualSymbol = symbol;
@@ -1049,22 +1074,24 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
             if (symbol === 'NDX') actualSymbol = '^NDX';
 
             const interval = '15m';
-            const range = '1mo';
             const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
             const startOffset = yahooRequestCounter++;
 
             for (let i = 0; i < retries; i++) {
                 const orderedProxies = getOrderedHealthyProxies(startOffset);
                 const proxy = orderedProxies[i % orderedProxies.length];
+                // Try full 1mo first (for MRS+ EMA200); on final retry, fall back to lightweight 5d so Volume Profile still loads
+                const range = (i === retries - 1) ? '5d' : '1mo';
                 try {
                     const host = hosts[(startOffset + i) % hosts.length];
                     const cb = `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`;
                     const yfUrl = `https://${host}/v8/finance/chart/${actualSymbol}?interval=${interval}&range=${range}&includePrePost=true&cb=${cb}`;
                     const proxyUrl = proxy.build(yfUrl);
-                    const response = await fetchWithTimeout(proxyUrl, 5500);
+                    const response = await fetchWithTimeout(proxyUrl, 8500);
 
                     if (!response.ok) throw new Error(`Proxy HTTP ${response.status}`);
-                    const data = await response.json();
+                    const rawData = await response.json();
+                    const data = proxy.unwrap ? proxy.unwrap(rawData) : rawData;
 
                     if (data && data.chart && data.chart.result && data.chart.result.length > 0) {
                         const result = data.chart.result[0];
@@ -1090,11 +1117,11 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
                     return null;
                 } catch (e) {
                     proxy.failures++;
-                    if (proxy.failures >= 2) {
-                        proxy.cooldownUntil = Date.now() + 60000; // 60s circuit-breaker cooldown
+                    if (proxy.failures >= 3) {
+                        proxy.cooldownUntil = Date.now() + 45000; // 45s circuit-breaker cooldown
                     }
                 }
-                await new Promise(r => setTimeout(r, 300 * (i + 1)));
+                await new Promise(r => setTimeout(r, 400 * (i + 1)));
             }
             return null;
         }
@@ -1245,7 +1272,7 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
 
                 // Decoupled progressive rendering:
                 // Render Volume Profile anatomy immediately as soon as Yahoo 15m candles arrive,
-                // instead of waiting behind the 1-req/sec serial Finnhub queue.
+                // without overwriting the skeleton with $0.00 if Yahoo transiently misses.
                 const yahooPromise = enqueueYahoo(symbol).then((freshCandles) => {
                     let intradayCandles = null;
                     if (freshCandles && freshCandles.s === 'ok' && Array.isArray(freshCandles.t) && freshCandles.t.length > 0) {
@@ -1256,8 +1283,10 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
                     }
 
                     const currentQuote = quoteCache.get(symbol) || null;
-                    for (const groupName of groups) {
-                        renderCard(symbol, currentQuote, intradayCandles, groupName);
+                    if (intradayCandles || currentQuote) {
+                        for (const groupName of groups) {
+                            renderCard(symbol, currentQuote, intradayCandles, groupName);
+                        }
                     }
                     return intradayCandles;
                 });
@@ -1265,15 +1294,25 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
                 const finnhubPromise = enqueueFinnhub(`/quote?symbol=${symbol}`).then((freshQuote) => {
                     if (freshQuote && freshQuote.c) {
                         quoteCache.set(symbol, freshQuote);
-                        const cachedCandles = candleCache.get(symbol) || null;
+                    }
+                    const bestQuote = (freshQuote && freshQuote.c) ? freshQuote : (quoteCache.get(symbol) || null);
+                    const cachedCandles = candleCache.get(symbol) || null;
+                    if (bestQuote || cachedCandles) {
                         for (const groupName of groups) {
-                            renderCard(symbol, freshQuote, cachedCandles, groupName);
+                            renderCard(symbol, bestQuote, cachedCandles, groupName);
                         }
                     }
                     return freshQuote;
                 });
 
                 await Promise.allSettled([yahooPromise, finnhubPromise]);
+
+                // Ensure card never stays stuck on skeleton if both feeds returned empty
+                if (!quoteCache.has(symbol) && !candleCache.has(symbol)) {
+                    for (const groupName of groups) {
+                        renderCard(symbol, null, null, groupName);
+                    }
+                }
             } catch (err) {
                 console.error(`Error updating ${symbol}:`, err);
             } finally {
@@ -1281,16 +1320,43 @@ MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
                 const progEl = document.getElementById('progressText');
 
                 if (loadedSymbols < totalUniqueSymbols) {
-                    if (progEl) progEl.innerText = `Updating data... (${loadedSymbols}/${totalUniqueSymbols} unique)`;
+                    if (progEl) progEl.innerText = `Updating data... (${loadedSymbols}/${totalUniqueSymbols} • ${candleCache.size} VP)`;
                 } else {
                     isBatchRunning = false;
                     const timeString = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
                     if (progEl) {
-                        progEl.innerText = `Updated: ${timeString}`;
+                        progEl.innerText = `Updated: ${timeString} (${candleCache.size} VP)`;
                         progEl.className = 'text-sm font-semibold text-green-400 transition-colors duration-500';
                     }
 
                     scheduleNextRefresh();
+
+                    // Auto-recovery pass: quietly retry any public symbol still missing Volume Profile candles
+                    setTimeout(() => {
+                        if (isBatchRunning) return;
+                        const missingSymbols = [];
+                        for (const [sym, grps] of symbolToGroups.entries()) {
+                            if (!NON_PUBLIC_SYMBOLS.has(sym) && !candleCache.has(sym)) {
+                                missingSymbols.push([sym, grps]);
+                            }
+                        }
+                        if (missingSymbols.length > 0) {
+                            missingSymbols.forEach(([sym, grps]) => {
+                                enqueueYahoo(sym).then((freshCandles) => {
+                                    if (freshCandles && freshCandles.s === 'ok' && Array.isArray(freshCandles.t) && freshCandles.t.length > 0) {
+                                        candleCache.set(sym, freshCandles);
+                                        const currentQuote = quoteCache.get(sym) || null;
+                                        for (const gName of grps) {
+                                            renderCard(sym, currentQuote, freshCandles, gName);
+                                        }
+                                        if (progEl && !isBatchRunning) {
+                                            progEl.innerText = `Updated: ${timeString} (${candleCache.size} VP)`;
+                                        }
+                                    }
+                                });
+                            });
+                        }
+                    }, 4000);
 
                     setTimeout(() => {
                         if (!isBatchRunning && progEl) {
