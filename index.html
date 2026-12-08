@@ -1,6 +1,893 @@
 MAC INVESTING LLC STOCK DASHBOARD V8.2 DECEMBER 2026
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAC Investments Stock Dashboard - V8.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for the $100K Portfolio Doughnut Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #020617;
+            color: #e2e8f0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .shadow-green { box-shadow: 0 0 25px rgba(34, 197, 94, 0.15); border: 2px solid rgba(34, 197, 94, 0.4); }
+        .shadow-red { box-shadow: 0 0 25px rgba(239, 68, 68, 0.15); border: 2px solid rgba(239, 68, 68, 0.4); }
+        .shadow-yellow { box-shadow: 0 0 25px rgba(234, 179, 8, 0.15); border: 2px solid rgba(234, 179, 8, 0.4); }
 
+        .skeleton-shadow { border: 2px dashed rgba(148, 163, 184, 0.3); }
+
+        .card-transition { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card-transition:hover { transform: translateY(-4px); }
+
+        .glow-box {
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.06);
+            border: 1px solid rgba(30, 41, 59, 0.85);
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-4 lg:p-6 font-sans antialiased w-full overflow-x-hidden">
+    <div class="w-full max-w-[1920px] mx-auto">
+
+        <!-- =================================================================== -->
+        <!-- 1. DASHBOARD HEADER                                                 -->
+        <!-- =================================================================== -->
+        <header class="mb-6 flex flex-col md:flex-row items-center justify-between border-b border-slate-800 pb-4 gap-4">
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-tight">
+                    Market Intelligence Matrix
+                </h1>
+                <p class="text-slate-400 text-xs sm:text-sm mt-1">
+                    V8.0: Pre-Market, Market Open &amp; Intraday Volume Profile S&amp;R (10m Refresh), H/L, Gaps, VWAP &amp; MRS+ (15m RTH)
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-700/50">
+                <span id="sessionBadge" class="text-[11px] font-mono-code font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-800 text-cyan-300 border border-cyan-500/30">ET Session</span>
+                <span id="progressText" class="text-sm font-semibold text-cyan-400 animate-pulse">Initializing Queue...</span>
+                <span id="refreshCountdown" class="text-xs font-mono-code text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700/60">Next: 10:00</span>
+                <button
+                    type="button"
+                    onclick="triggerRefresh('Manual refresh...')"
+                    class="px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition-colors"
+                >
+                    Refresh Now
+                </button>
+                <label class="flex items-center space-x-2 cursor-pointer group">
+                    <input type="checkbox" id="autoRefresh" checked class="form-checkbox rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500 focus:ring-offset-slate-900 transition duration-150 ease-in-out">
+                    <span class="text-sm text-slate-300 group-hover:text-white transition-colors">Auto-Refresh (10m)</span>
+                </label>
+            </div>
+        </header>
+
+        <!-- =================================================================== -->
+        <!-- 2. RISK MITIGATED DATA CENTER ECOSYSTEM PORTFOLIO ($100K)           -->
+        <!-- =================================================================== -->
+        <section class="mb-8 bg-slate-900/60 rounded-3xl p-5 sm:p-8 glow-box backdrop-blur-md">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
+                <div class="text-center sm:text-left">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                        Risk Mitigated Data Center Ecosystem Portfolio ($100K)
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">Target Portfolio Allocation Model &amp; Structural Framework</p>
+                </div>
+                <button
+                    type="button"
+                    onclick="toggleSection('portfolioBody', this)"
+                    class="self-center sm:self-auto px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800/80 hover:bg-slate-800 text-cyan-300 border border-slate-700 transition-colors"
+                >
+                    Collapse
+                </button>
+            </div>
+
+            <div id="portfolioBody" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <!-- Chart Container -->
+                <div class="relative w-full h-[360px] sm:h-[400px] flex justify-center">
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+
+                <!-- Legend & Ticker Details -->
+                <div class="space-y-3">
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-blue-500">
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-slate-200">Core Broad-Market Growth</h3>
+                            <span class="text-blue-400 font-black bg-blue-500/10 px-2 py-0.5 rounded text-sm">60% ($60K)</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-mono-code mt-1">SPY, QQQ</p>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-purple-500">
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-slate-200">Core Tech Moats</h3>
+                            <span class="text-purple-400 font-black bg-purple-500/10 px-2 py-0.5 rounded text-sm">15% ($15K)</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-mono-code mt-1">NVDA, AVGO, AMD, TSM, CSCO, ORCL, INTC, ANET, DELL</p>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-yellow-500">
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-slate-200">Power &amp; Industrial Infrastructure</h3>
+                            <span class="text-yellow-400 font-black bg-yellow-500/10 px-2 py-0.5 rounded text-sm">10% ($10K)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 font-mono-code mt-1 leading-relaxed">GEV, VRT, EQIX, DLR, AMT, IRM, PWR, HPE, SMCI, VST, CEG, OKLO, CCJ, UEC, NXE</p>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-pink-500">
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-slate-200">Memory / Storage Cap</h3>
+                            <span class="text-pink-400 font-black bg-pink-500/10 px-2 py-0.5 rounded text-sm">5% ($5K)</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-mono-code mt-1">MU, SNDK, STX, WDC, SKHY, P, NTAP</p>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-3.5 rounded-xl border-l-4 border-slate-300">
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-white">Unlabeled Balance Slice</h3>
+                            <span class="text-white font-black bg-white/10 px-2 py-0.5 rounded text-sm">10% ($10K)</span>
+                        </div>
+                        <p class="text-[11px] text-cyan-300 font-semibold italic mb-2 mt-1 bg-cyan-950/30 p-2 rounded-lg border border-cyan-500/20">
+                            "This slice accounts for the unlabeled 10% ($10,000) needed to balance the $100K portfolio to 100%."
+                        </p>
+                        <div class="text-[11px] text-slate-400 space-y-1">
+                            <p><span class="font-semibold text-slate-200">Option A:</span> Cash / DCA Dry Powder (SGOV, Cash Equivalents)</p>
+                            <p><span class="font-semibold text-slate-200">Option B:</span> Segregated Nuclear &amp; Uranium Basket (OKLO, CCJ, UEC, NXE)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 3. KEY PRICE LEVELS DECODED & VOLUME PROFILE ANATOMY CHART          -->
+        <!-- =================================================================== -->
+        <section class="mb-12 bg-slate-900/60 rounded-3xl p-5 sm:p-8 glow-box backdrop-blur-md">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
+                <div class="text-center sm:text-left">
+                    <div class="inline-flex items-center gap-2 mb-1">
+                        <span class="font-mono-code text-[11px] font-bold uppercase tracking-widest text-amber-400">Volume Profile Reference</span>
+                        <span class="text-[10px] font-mono-code text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded-full">PRE+RTH &bull; 04:00&ndash;16:00 ET &bull; 70% VA</span>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                        Key Price Levels Decoded
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">
+                        Visual anatomy of the 24-row intraday Volume Profile and how each card's Support &amp; Resistance boundaries are anchored
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onclick="toggleSection('decodedBody', this)"
+                    class="self-center sm:self-auto px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800/80 hover:bg-slate-800 text-cyan-300 border border-slate-700 transition-colors"
+                >
+                    Collapse
+                </button>
+            </div>
+
+            <div id="decodedBody" class="space-y-6">
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-stretch">
+
+                    <!-- LEFT: ANATOMY OF A VOLUME PROFILE CHART -->
+                    <div class="xl:col-span-6 bg-slate-950/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-white">Anatomy of a Volume Profile</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Illustrative 70% Value Area distribution (NVDA example)</p>
+                            </div>
+                            <span class="text-[10px] font-mono-code font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg">
+                                POC = Peak Fair Value
+                            </span>
+                        </div>
+
+                        <div class="space-y-3 my-auto">
+                            <!-- Row 1: R2 High -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-red-400 text-right">$149.25</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-red-400/50 rounded-md" style="width: 18%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-red-400 truncate">R2 High &bull; Profile Ceiling</span>
+                            </div>
+
+                            <!-- Row 2: R1 VAH -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-red-400 text-right">$148.10</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-red-500/85 rounded-md" style="width: 54%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-red-300 truncate">R1 VAH &bull; Top of 70% VA</span>
+                            </div>
+
+                            <!-- Row 3: Upper Value -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm text-slate-400 text-right">$147.50</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-teal-600/80 rounded-md" style="width: 72%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs text-slate-400 truncate">Inside Value Area</span>
+                            </div>
+
+                            <!-- Row 4: POC -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-amber-300 text-right">$146.90</span>
+                                <div class="w-full h-7 bg-amber-500/15 border border-amber-500/40 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-400 rounded-md" style="width: 96%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-amber-300 truncate">POC &bull; Peak Fair Value</span>
+                            </div>
+
+                            <!-- Row 5: Lower Value -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm text-slate-400 text-right">$146.15</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-teal-600/80 rounded-md" style="width: 68%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs text-slate-400 truncate">Inside Value Area</span>
+                            </div>
+
+                            <!-- Row 6: S1 VAL -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-green-400 text-right">$145.40</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-green-500/85 rounded-md" style="width: 52%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-green-300 truncate">S1 VAL &bull; Floor of 70% VA</span>
+                            </div>
+
+                            <!-- Row 7: S2 Low -->
+                            <div class="grid grid-cols-[68px_1fr_145px] sm:grid-cols-[76px_1fr_185px] items-center gap-3">
+                                <span class="font-mono-code text-xs sm:text-sm font-bold text-green-400 text-right">$143.80</span>
+                                <div class="w-full h-6 bg-slate-800/80 rounded-md overflow-hidden flex items-center">
+                                    <div class="h-full bg-green-400/50 rounded-md" style="width: 20%;"></div>
+                                </div>
+                                <span class="text-[11px] sm:text-xs font-bold text-green-400 truncate">S2 Low &bull; Profile Floor</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                            <span><span class="font-mono-code text-cyan-400 font-bold">(PRE+RTH)</span> Active 04:00&ndash;16:00 ET session</span>
+                            <span><span class="font-mono-code text-amber-400 font-bold">(PREV VP)</span> Prior session fallback when off-hours</span>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: KEY PRICE LEVELS DECODED TABLE -->
+                    <div class="xl:col-span-6 bg-slate-950/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                        <div class="mb-4">
+                            <h3 class="text-base font-bold text-white">Key Price Levels Decoded</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Quick-reference definitions for every card's Support / Resistance block</p>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-800">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                        <th class="py-3 px-4 font-bold">Label</th>
+                                        <th class="py-3 px-4 font-bold">Full Name</th>
+                                        <th class="py-3 px-4 font-bold">Trading Role</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/80 text-xs sm:text-sm">
+                                    <tr class="bg-amber-500/10">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-amber-300 whitespace-nowrap">POC</td>
+                                        <td class="py-3 px-4 font-semibold text-white">Point of Control</td>
+                                        <td class="py-3 px-4 text-slate-300">Highest-volume fair-value magnet</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/60 transition-colors">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-green-400 whitespace-nowrap">S2 Low</td>
+                                        <td class="py-3 px-4 font-semibold text-slate-200">Support 2 &mdash; Profile Low</td>
+                                        <td class="py-3 px-4 text-slate-300">Major floor; break signals breakdown</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/60 transition-colors">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-green-400 whitespace-nowrap">S1 VAL</td>
+                                        <td class="py-3 px-4 font-semibold text-slate-200">Support 1 &mdash; Value Area Low</td>
+                                        <td class="py-3 px-4 text-slate-300">Primary support defending fair value</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/60 transition-colors">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-red-400 whitespace-nowrap">R1 VAH</td>
+                                        <td class="py-3 px-4 font-semibold text-slate-200">Resistance 1 &mdash; Value Area High</td>
+                                        <td class="py-3 px-4 text-slate-300">Primary ceiling; profit-taking zone</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/60 transition-colors">
+                                        <td class="py-3 px-4 font-mono-code font-bold text-red-400 whitespace-nowrap">R2 High</td>
+                                        <td class="py-3 px-4 font-semibold text-slate-200">Resistance 2 &mdash; Profile High</td>
+                                        <td class="py-3 px-4 text-slate-300">Major ceiling; break signals breakout</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 3-Zone Playbook Strip -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+                            <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-2.5">
+                                <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Inside Value</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">Rotates toward session POC</div>
+                            </div>
+                            <div class="bg-green-500/10 border border-green-500/25 rounded-xl p-2.5">
+                                <div class="text-[11px] font-bold text-green-400 uppercase tracking-wider">Above R1 VAH</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">Bullish push toward R2 High</div>
+                            </div>
+                            <div class="bg-red-500/10 border border-red-500/25 rounded-xl p-2.5">
+                                <div class="text-[11px] font-bold text-red-400 uppercase tracking-wider">Below S1 VAL</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">Bearish test of S2 Low</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 4. LIVE STOCK DASHBOARD                                             -->
+        <!-- =================================================================== -->
+        <div id="dashboard" class="space-y-10">
+            <!-- Dashboard skeleton injected here -->
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD SCRIPT -->
+    <script>
+        // --- COLLAPSIBLE SECTION TOGGLE ---
+        function toggleSection(bodyId, btnEl) {
+            const el = document.getElementById(bodyId);
+            if (!el) return;
+            const isHidden = el.classList.toggle('hidden');
+            btnEl.textContent = isHidden ? 'Expand' : 'Collapse';
+        }
+
+        // --- 1. INITIALIZE $100K PORTFOLIO CHART ---
+        function initPortfolioChart() {
+            const canvas = document.getElementById('portfolioChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const ctx = canvas.getContext('2d');
+
+            const portfolioData = {
+                labels: [
+                    'Core Broad-Market Growth',
+                    'Core Tech Moats',
+                    'Power & Industrial Infrastructure',
+                    'Memory / Storage Cap',
+                    'Unlabeled Balance Slice (Cash/Nuclear)'
+                ],
+                datasets: [{
+                    data: [60, 15, 10, 5, 10],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.85)',
+                        'rgba(168, 85, 247, 0.85)',
+                        'rgba(234, 179, 8, 0.85)',
+                        'rgba(236, 72, 153, 0.85)',
+                        'rgba(241, 245, 249, 0.9)'
+                    ],
+                    borderColor: ['#1d4ed8', '#7e22ce', '#a16207', '#be185d', '#ffffff'],
+                    borderWidth: 2,
+                    hoverOffset: 12
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: portfolioData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#38bdf8',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 14,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Allocation: ${context.parsed}% ($${(context.parsed * 1000).toLocaleString()})`;
+                                },
+                                afterBody: function(context) {
+                                    if (context[0].label.includes('Unlabeled')) {
+                                        return '\nNote: This slice accounts for the unlabeled\n10% ($10,000) needed to balance the\n$100K portfolio to 100%.';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'centerText',
+                    beforeDraw: function(chart) {
+                        const width = chart.width, height = chart.height, chartCtx = chart.ctx;
+                        chartCtx.restore();
+                        const fontSize = (height / 120).toFixed(2);
+                        chartCtx.font = '900 ' + fontSize + 'em Inter, sans-serif';
+                        chartCtx.textBaseline = 'middle';
+                        chartCtx.fillStyle = '#f8fafc';
+                        const text = '$100K';
+                        const textX = Math.round((width - chartCtx.measureText(text).width) / 2);
+                        const textY = height / 2 - 10;
+                        chartCtx.fillText(text, textX, textY);
+
+                        const subFontSize = (height / 300).toFixed(2);
+                        chartCtx.font = '600 ' + subFontSize + 'em Inter, sans-serif';
+                        chartCtx.fillStyle = '#94a3b8';
+                        const subText = 'PORTFOLIO';
+                        const subTextX = Math.round((width - chartCtx.measureText(subText).width) / 2);
+                        const subTextY = (height / 2) + 20;
+                        chartCtx.fillText(subText, subTextX, subTextY);
+                        chartCtx.save();
+                    }
+                }]
+            });
+        }
+
+        // --- 2. LIVE STOCK ENGINE ---
+        const API_KEY = 'd9pm1shr01qi2fkvbi30d9pm1shr01qi2fkvbi3g';
+        const REFRESH_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes (Pre-Market, Market Open & Intraday S&R cycle)
+
+        const stockGroups = {
+            "Morgan Stanley - Bullish Picks Dec 2026": [
+                "GEV", "AMD", "STX", "MU", "AVGO", "CBRS", "TSM", "DELL", "LRCX", "WDC",
+                "NVDA", "BE", "MRVL", "SPCX", "HUT", "GOOGL", "ANT", "NTAP", "AI", "AAPL",
+                "SNDK", "FTNT", "LLY"
+            ],
+            "Magnificent 7": ["AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA", "NVDA"],
+            "Core Broad-Market Growth (Indices)": ["SPY", "QQQ"],
+            "Core Tech Moats - Computer Hardware & Memory Chips": ["AVGO", "AMD", "TSM", "CSCO", "ORCL", "INTC", "DELL", "ANET"],
+            "Memory / NAND Storage Cap + ETFs": ["MU", "WDC", "STX", "SNDK", "SKHY", "P", "NTAP"],
+            "Aerospace & Defense": ["LMT", "RTX", "SPCX", "GE"],
+            "Utilities & Nuclear & Micro-Nuclear SMR": ["SMR", "CEG", "OKLO", "LEU", "VST", "TLN"],
+            "Uranium & Nuclear Fuel Suppliers": ["CCJ", "UEC", "NXE"],
+            "Semiconductor Equipment, Materials & MFG": ["KLAC", "TSM", "LRCX", "AMAT", "TER", "AVGO", "ASML", "ONTO"],
+            "Data Center & Infrastructure": ["EQIX", "DLR", "IRM", "AMT"],
+            "Hyperscalers & Cloud Providers": ["ORCL", "IBM", "CRM"],
+            "Power & Industrial Infrastructure": ["VRT", "EQIX", "DLR", "CEG"],
+            "Elec-Semiconductor Mfg Group": ["AMD", "CRDO", "MRVL", "ARM", "INTC"],
+            "Energy-Alternative / Other Group": ["BE", "GEV", "ENTL", "REX", "FCEL"],
+            "Computer Software - Enterprise Group": ["DDOG", "NET", "SNOW", "PLTR"],
+            "Healthcare - Large Cap": ["LLY", "UNH", "JNJ"],
+            "Consumer Cyclical - Large Cap": ["HD", "MCD", "NKE", "SBUX", "LOW"],
+            "Consumer Defensive - Large Cap": ["WMT", "PG", "COST", "KO", "PEP"],
+            "Financials - Large Cap": ["JPM", "V", "MA", "BAC", "WFC"],
+            "Internet - Network": ["NBIS", "FFIV"]
+        };
+
+        const companyNames = {
+            "AAPL": "Apple Inc.", "MSFT": "Microsoft", "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta Platforms", "TSLA": "Tesla", "NVDA": "NVIDIA",
+            "SPY": "SPDR S&P 500 ETF", "QQQ": "Invesco QQQ Trust", "DJI": "Dow Jones Industrial Average", "NYA": "NYSE Composite", "NDX": "Nasdaq 100",
+            "NTAP": "NetApp", "DELL": "Dell Technologies", "RMBS": "Rambus", "SNDK": "SanDisk", "SMCI": "Super Micro Computer", "P": "Pandora", "MU": "Micron Technology", "WDC": "Western Digital", "STX": "Seagate Technology", "BLZE": "Backblaze", "HPQ": "HP Inc.",
+            "SKHY": "SK Hynix Inc.", "LMT": "Lockheed Martin", "RTX": "RTX Corp", "SPCX": "SpaceX ETF", "GE": "General Electric",
+            "SMR": "NuScale Power", "CEG": "Constellation Energy", "OKLO": "Oklo Inc", "LEU": "Centrus Energy", "TLN": "Talen Energy", "VST": "Vistra Corp",
+            "CCJ": "Cameco Corp", "UEC": "Uranium Energy Corp", "NXE": "NexGen Energy",
+            "KLAC": "KLA Corp", "TSM": "Taiwan Semiconductor", "LRCX": "Lam Research", "AMAT": "Applied Materials", "TER": "Teradyne", "AVGO": "Broadcom", "ASML": "ASML Holding", "ONTO": "Onto Innovation",
+            "EQIX": "Equinix", "DLR": "Digital Realty", "IRM": "Iron Mountain", "AMT": "American Tower",
+            "ORCL": "Oracle", "IBM": "IBM", "CRM": "Salesforce", "VRT": "Vertiv Holdings", "PWR": "Quanta Services", "HPE": "Hewlett Packard Enterprise",
+            "CSCO": "Cisco Systems", "ANET": "Arista Networks",
+            "AMD": "Advanced Micro Devices", "CRDO": "Credo Technology", "MRVL": "Marvell Technology", "ARM": "Arm Holdings", "INTC": "Intel",
+            "BE": "Bloom Energy", "GEV": "GE Vernova", "ENTL": "Entel", "REX": "REX American Resources", "FCEL": "FuelCell Energy",
+            "DDOG": "Datadog", "NET": "Cloudflare", "SNOW": "Snowflake", "PLTR": "Palantir",
+            "LLY": "Eli Lilly", "UNH": "UnitedHealth", "JNJ": "Johnson & Johnson",
+            "HD": "Home Depot", "MCD": "McDonald's", "NKE": "Nike", "SBUX": "Starbucks", "LOW": "Lowe's",
+            "WMT": "Walmart", "PG": "Procter & Gamble", "COST": "Costco", "KO": "Coca-Cola", "PEP": "PepsiCo",
+            "JPM": "JPMorgan Chase", "V": "Visa", "MA": "Mastercard", "BAC": "Bank of America", "WFC": "Wells Fargo",
+            "NBIS": "Nebius Group", "FFIV": "F5 Networks",
+            "HUT": "Hut 8 Corp.", "AI": "C3.ai, Inc.", "FTNT": "Fortinet, Inc.", "CBRS": "Cerebras Systems, Inc.", "ANT": "Anthropic"
+        };
+
+        // Map each unique symbol to all groups it belongs to (eliminates duplicate API fetches)
+        const symbolToGroups = new Map();
+        for (const [groupName, symbols] of Object.entries(stockGroups)) {
+            for (const symbol of symbols) {
+                if (!symbolToGroups.has(symbol)) symbolToGroups.set(symbol, []);
+                symbolToGroups.get(symbol).push(groupName);
+            }
+        }
+
+        const totalUniqueSymbols = symbolToGroups.size;
+        let loadedSymbols = 0;
+        let isBatchRunning = false;
+        let nextRefreshAt = null;
+        let refreshTimerId = null;
+        let countdownIntervalId = null;
+
+        // Retain last-known-good feeds so Volume Profile levels & bars never vanish on a transient refresh error
+        const quoteCache = new Map();
+        const candleCache = new Map();
+
+        // Known private / pre-IPO symbols without live exchange streams (prevents wasted retry stalls)
+        const NON_PUBLIC_SYMBOLS = new Set(['CBRS', 'ANT']);
+
+        // DST-safe America/New_York formatter for Pre-Market (04:00–09:30 ET) & RTH (09:30–16:00 ET)
+        const etFormatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        });
+
+        function getEasternParts(unixSeconds) {
+            const parts = etFormatter.formatToParts(new Date(unixSeconds * 1000));
+            const map = {};
+            for (const p of parts) map[p.type] = p.value;
+            const hour = parseInt(map.hour, 10) % 24;
+            const minute = parseInt(map.minute, 10);
+            const second = parseInt(map.second || '0', 10);
+            return {
+                dateKey: `${map.year}-${map.month}-${map.day}`,
+                minutesFromMidnight: hour * 60 + minute,
+                secondsFromMidnight: hour * 3600 + minute * 60 + second
+            };
+        }
+
+        function getCurrentEtSessionInfo() {
+            const nowSec = Math.floor(Date.now() / 1000);
+            const et = getEasternParts(nowSec);
+            const mins = et.minutesFromMidnight;
+
+            if (mins >= 240 && mins < 570) {
+                return {
+                    key: 'PRE',
+                    label: 'PRE-MARKET ET',
+                    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+                    etSecondsToday: et.secondsFromMidnight
+                };
+            }
+            if (mins >= 570 && mins < 600) {
+                return {
+                    key: 'OPEN',
+                    label: 'MARKET OPEN ET',
+                    badgeClass: 'bg-green-500/15 text-green-300 border-green-500/40',
+                    etSecondsToday: et.secondsFromMidnight
+                };
+            }
+            if (mins >= 600 && mins < 960) {
+                return {
+                    key: 'RTH',
+                    label: 'INTRADAY RTH ET',
+                    badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
+                    etSecondsToday: et.secondsFromMidnight
+                };
+            }
+            return {
+                key: 'AH',
+                label: 'AFTER-HOURS ET',
+                badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
+                etSecondsToday: et.secondsFromMidnight
+            };
+        }
+
+        function getLastValidNumber(arr) {
+            if (!Array.isArray(arr)) return null;
+            for (let i = arr.length - 1; i >= 0; i--) {
+                if (arr[i] !== null && arr[i] !== undefined && !isNaN(arr[i])) {
+                    return arr[i];
+                }
+            }
+            return null;
+        }
+
+        function getFirstValidNumber(arr) {
+            if (!Array.isArray(arr)) return null;
+            for (let i = 0; i < arr.length; i++) {
+                if (arr[i] !== null && arr[i] !== undefined && !isNaN(arr[i])) {
+                    return arr[i];
+                }
+            }
+            return null;
+        }
+
+        // --- 3. VOLUME PROFILE ENGINE (PRE-MARKET + OPEN / INTRADAY 04:00–16:00 ET) ---
+        function computeVolumeProfile(bars, numBins = 24, valueAreaPct = 0.70, allowTpoFallback = false) {
+            if (!bars || bars.length === 0) return null;
+
+            let minLow = Infinity;
+            let maxHigh = -Infinity;
+            let totalVol = 0;
+
+            for (const b of bars) {
+                if (b.l < minLow) minLow = b.l;
+                if (b.h > maxHigh) maxHigh = b.h;
+                totalVol += (b.v > 0 ? b.v : 0);
+            }
+
+            // If volume is 0 across all bars and TPO fallback is enabled,
+            // use equal bar weight (1 per candle) so price levels and graphic bars still render reliably.
+            const useUnitWeight = totalVol <= 0 && allowTpoFallback;
+            const effectiveTotalVol = useUnitWeight ? bars.length : totalVol;
+
+            if (effectiveTotalVol <= 0 || minLow === Infinity || maxHigh === -Infinity) return null;
+
+            if (maxHigh <= minLow) {
+                return {
+                    poc: minLow,
+                    val: minLow,
+                    vah: maxHigh,
+                    profileLow: minLow,
+                    profileHigh: maxHigh,
+                    totalVol: effectiveTotalVol,
+                    anatomy: [
+                        { key: 'R2', label: 'R2 High', price: maxHigh, pct: 20, barClass: 'bg-red-400/55', textClass: 'text-red-400', isPoc: false },
+                        { key: 'R1', label: 'R1 VAH', price: maxHigh, pct: 55, barClass: 'bg-red-500/85', textClass: 'text-red-300', isPoc: false },
+                        { key: 'UVA', label: 'Upper VA', price: maxHigh, pct: 70, barClass: 'bg-teal-600/80', textClass: 'text-slate-400', isPoc: false },
+                        { key: 'POC', label: 'POC', price: minLow, pct: 100, barClass: 'bg-gradient-to-r from-amber-500 to-yellow-400', textClass: 'text-amber-300', isPoc: true },
+                        { key: 'LVA', label: 'Lower VA', price: minLow, pct: 70, barClass: 'bg-teal-600/80', textClass: 'text-slate-400', isPoc: false },
+                        { key: 'S1', label: 'S1 VAL', price: minLow, pct: 55, barClass: 'bg-green-500/85', textClass: 'text-green-300', isPoc: false },
+                        { key: 'S2', label: 'S2 Low', price: minLow, pct: 20, barClass: 'bg-green-400/55', textClass: 'text-green-400', isPoc: false }
+                    ]
+                };
+            }
+
+            const binSize = (maxHigh - minLow) / numBins;
+            const bins = new Array(numBins).fill(0);
+
+            // Distribute each candle's volume (or unit TPO weight) proportionally across the price rows it spans
+            for (const b of bars) {
+                const w = useUnitWeight ? 1 : (b.v > 0 ? b.v : 0);
+                if (w <= 0) continue;
+                const bLow = b.l;
+                const bHigh = b.h;
+                if (bHigh <= bLow) {
+                    const idx = Math.min(numBins - 1, Math.max(0, Math.floor((b.c - minLow) / binSize)));
+                    bins[idx] += w;
+                } else {
+                    const startBin = Math.min(numBins - 1, Math.max(0, Math.floor((bLow - minLow) / binSize)));
+                    const endBin = Math.min(numBins - 1, Math.max(0, Math.floor((bHigh - minLow) / binSize)));
+                    const span = bHigh - bLow;
+                    for (let idx = startBin; idx <= endBin; idx++) {
+                        const rowLow = minLow + idx * binSize;
+                        const rowHigh = rowLow + binSize;
+                        const overlap = Math.max(0, Math.min(bHigh, rowHigh) - Math.max(bLow, rowLow));
+                        bins[idx] += w * (overlap / span);
+                    }
+                }
+            }
+
+            // 1. Point of Control (POC): highest-volume price row
+            let pocIdx = 0;
+            let maxBinVol = -1;
+            for (let i = 0; i < numBins; i++) {
+                if (bins[i] > maxBinVol) {
+                    maxBinVol = bins[i];
+                    pocIdx = i;
+                }
+            }
+
+            // 2. Contiguous 70% Value Area expansion from POC
+            const targetVol = effectiveTotalVol * valueAreaPct;
+            let accVol = bins[pocIdx];
+            let loIdx = pocIdx;
+            let hiIdx = pocIdx;
+
+            while (accVol < targetVol && (loIdx > 0 || hiIdx < numBins - 1)) {
+                const upVol = hiIdx < numBins - 1 ? bins[hiIdx + 1] : -1;
+                const downVol = loIdx > 0 ? bins[loIdx - 1] : -1;
+
+                if (upVol > downVol) {
+                    hiIdx++;
+                    accVol += bins[hiIdx];
+                } else if (downVol > upVol) {
+                    loIdx--;
+                    accVol += bins[loIdx];
+                } else {
+                    const distUp = (hiIdx + 1) - pocIdx;
+                    const distDown = pocIdx - (loIdx - 1);
+                    if (loIdx > 0 && distDown < distUp) {
+                        loIdx--;
+                        accVol += bins[loIdx];
+                    } else if (hiIdx < numBins - 1) {
+                        hiIdx++;
+                        accVol += bins[hiIdx];
+                    } else {
+                        loIdx--;
+                        accVol += bins[loIdx];
+                    }
+                }
+            }
+
+            const poc = minLow + (pocIdx + 0.5) * binSize;
+            const val = minLow + loIdx * binSize;
+            const vah = minLow + (hiIdx + 1) * binSize;
+
+            // Build 7-row "Anatomy of the Volume Profile" using normalized session bin volumes
+            const safeMax = maxBinVol > 0 ? maxBinVol : 1;
+            const pctWidth = (vol) => Math.max(10, Math.min(100, Math.round((vol / safeMax) * 100)));
+            const avgSliceVol = (fromIdx, toIdx) => {
+                const start = Math.max(0, Math.min(fromIdx, toIdx));
+                const end = Math.min(numBins - 1, Math.max(fromIdx, toIdx));
+                let sum = 0;
+                let count = 0;
+                for (let i = start; i <= end; i++) {
+                    sum += bins[i];
+                    count++;
+                }
+                return count > 0 ? sum / count : 0;
+            };
+
+            const upperVaPrice = (vah + poc) / 2;
+            const lowerVaPrice = (poc + val) / 2;
+            const upperMidIdx = Math.min(numBins - 1, Math.round((pocIdx + hiIdx) / 2));
+            const lowerMidIdx = Math.max(0, Math.round((loIdx + pocIdx) / 2));
+
+            const anatomy = [
+                { key: 'R2', label: 'R2 High', price: maxHigh, pct: pctWidth(bins[numBins - 1]), barClass: 'bg-red-400/55', textClass: 'text-red-400', isPoc: false },
+                { key: 'R1', label: 'R1 VAH', price: vah, pct: pctWidth(bins[hiIdx]), barClass: 'bg-red-500/85', textClass: 'text-red-300', isPoc: false },
+                { key: 'UVA', label: 'Upper VA', price: upperVaPrice, pct: pctWidth(avgSliceVol(pocIdx + 1, Math.max(pocIdx + 1, upperMidIdx))), barClass: 'bg-teal-600/80', textClass: 'text-slate-400', isPoc: false },
+                { key: 'POC', label: 'POC', price: poc, pct: 100, barClass: 'bg-gradient-to-r from-amber-500 to-yellow-400', textClass: 'text-amber-300', isPoc: true },
+                { key: 'LVA', label: 'Lower VA', price: lowerVaPrice, pct: pctWidth(avgSliceVol(Math.min(pocIdx - 1, lowerMidIdx), pocIdx - 1)), barClass: 'bg-teal-600/80', textClass: 'text-slate-400', isPoc: false },
+                { key: 'S1', label: 'S1 VAL', price: val, pct: pctWidth(bins[loIdx]), barClass: 'bg-green-500/85', textClass: 'text-green-300', isPoc: false },
+                { key: 'S2', label: 'S2 Low', price: minLow, pct: pctWidth(bins[0]), barClass: 'bg-green-400/55', textClass: 'text-green-400', isPoc: false }
+            ];
+
+            return {
+                poc,
+                val,
+                vah,
+                profileLow: minLow,
+                profileHigh: maxHigh,
+                totalVol: effectiveTotalVol,
+                anatomy
+            };
+        }
+
+        // --- 4. PINE-ACCURATE TECHNICAL MATH HELPERS (MRS+ 15m RTH) ---
+        function calcEMA(values, period) {
+            const out = new Array(values.length).fill(null);
+            if (values.length < period) return out;
+            let sum = 0;
+            for (let i = 0; i < period; i++) sum += values[i];
+            out[period - 1] = sum / period;
+            const k = 2 / (period + 1);
+            for (let i = period; i < values.length; i++) {
+                out[i] = values[i] * k + out[i - 1] * (1 - k);
+            }
+            return out;
+        }
+
+        function calcRMA(values, period) {
+            const out = new Array(values.length).fill(null);
+            if (values.length < period) return out;
+            let sum = 0;
+            for (let i = 0; i < period; i++) sum += values[i];
+            out[period - 1] = sum / period;
+            for (let i = period; i < values.length; i++) {
+                out[i] = (out[i - 1] * (period - 1) + values[i]) / period;
+            }
+            return out;
+        }
+
+        function calcSMA(values, period) {
+            const out = new Array(values.length).fill(null);
+            if (values.length < period) return out;
+            let sum = 0;
+            for (let i = 0; i < values.length; i++) {
+                sum += values[i];
+                if (i >= period) sum -= values[i - period];
+                if (i >= period - 1) out[i] = sum / period;
+            }
+            return out;
+        }
+
+        function computeMRSPlus(rthBars) {
+            const n = rthBars.length;
+            if (n < 210) return { state: 'NONE', tooltip: 'Insufficient RTH history for EMA(200)' };
+
+            const nowSec = Math.floor(Date.now() / 1000);
+            const lastBarAge = nowSec - rthBars[n - 1].t;
+            const evalLen = (lastBarAge >= 0 && lastBarAge < 900) ? n - 1 : n;
+            if (evalLen < 205) return { state: 'NONE', tooltip: 'Insufficient confirmed RTH bars' };
+
+            const closes = new Array(evalLen);
+            const highs = new Array(evalLen);
+            const lows = new Array(evalLen);
+            const vols = new Array(evalLen);
+
+            for (let i = 0; i < evalLen; i++) {
+                closes[i] = rthBars[i].c;
+                highs[i] = rthBars[i].h;
+                lows[i] = rthBars[i].l;
+                vols[i] = rthBars[i].v;
+            }
+
+            const ema12 = calcEMA(closes, 12);
+            const ema26 = calcEMA(closes, 26);
+            const macdValid = [];
+            const macdIdxMap = [];
+            for (let i = 0; i < evalLen; i++) {
+                if (ema12[i] !== null && ema26[i] !== null) {
+                    macdValid.push(ema12[i] - ema26[i]);
+                    macdIdxMap.push(i);
+                }
+            }
+            const sigValid = calcEMA(macdValid, 9);
+            const hist = new Array(evalLen).fill(null);
+            for (let j = 0; j < sigValid.length; j++) {
+                if (sigValid[j] !== null) {
+                    hist[macdIdxMap[j]] = macdValid[j] - sigValid[j];
+                }
+            }
+
+            const tr = new Array(evalLen).fill(0);
+            const plusDM = new Array(evalLen).fill(0);
+            const minusDM = new Array(evalLen).fill(0);
+            tr[0] = highs[0] - lows[0];
+            for (let i = 1; i < evalLen; i++) {
+                const hl = highs[i] - lows[i];
+                const hc = Math.abs(highs[i] - closes[i - 1]);
+                const lc = Math.abs(lows[i] - closes[i - 1]);
+                tr[i] = Math.max(hl, hc, lc);
+
+                const upMove = highs[i] - highs[i - 1];
+                const downMove = lows[i - 1] - lows[i];
+                plusDM[i] = (upMove > downMove && upMove > 0) ? upMove : 0;
+                minusDM[i] = (downMove > upMove && downMove > 0) ? downMove : 0;
+            }
+
+            const atrArr = calcRMA(tr, 14);
+            const rmaPlusDM = calcRMA(plusDM, 14);
+            const rmaMinusDM = calcRMA(minusDM, 14);
+
+            const dxValid = [];
+            const dxIdxMap = [];
+            for (let i = 0; i < evalLen; i++) {
+                if (atrArr[i] !== null && atrArr[i] > 0 && rmaPlusDM[i] !== null && rmaMinusDM[i] !== null) {
+                    const pDI = (100 * rmaPlusDM[i]) / atrArr[i];
+                    const mDI = (100 * rmaMinusDM[i]) / atrArr[i];
+                    const sumDI = pDI + mDI;
+                    dxValid.push(sumDI > 0 ? (100 * Math.abs(pDI - mDI)) / sumDI : 0);
+                    dxIdxMap.push(i);
+                }
+            }
+            const adxValid = calcRMA(dxValid, 14);
+            const adxArr = new Array(evalLen).fill(null);
+            for (let j = 0; j < adxValid.length; j++) {
+                if (adxValid[j] !== null) adxArr[dxIdxMap[j]] = adxValid[j];
+            }
+
+            const gains = new Array(evalLen).fill(0);
+            const losses = new Array(evalLen).fill(0);
+            for (let i = 1; i < evalLen; i++) {
+                const diff = closes[i] - closes[i - 1];
+                if (diff > 0) gains[i] = diff;
+                else if (diff < 0) losses[i] = -diff;
+            }
+            const avgGain = calcRMA(gains, 14);
+            const avgLoss = calcRMA(losses, 14);
+            const rsiArr = new Array(evalLen).fill(null);
+            for (let i = 0; i < evalLen; i++) {
+                if (avgGain[i] !== null && avgLoss[i] !== null) {
+                    if (avgLoss[i] === 0) rsiArr[i] = 100;
+                    else if (avgGain[i] === 0) rsiArr[i] = 0;
+                    else rsiArr[i] = 100 - (100 / (1 + avgGain[i] / avgLoss[i]));
+                }
+            }
+
+            const ema200 = calcEMA(closes, 200);
+            const volMA = calcSMA(vols, 20);
+
+            let pos = 0;
+            let lastFlatBar = null;
+            let entryBar = null;
+
+            for (let i = 1; i < evalLen; i++) {
+                if (
+                    hist[i] === null || hist[i - 1] === null ||
+                    atrArr[i] === null || ema200[i] === null ||
+                    adxArr[i] === null || rsiArr[i] === null || volMA[i] === null
+                ) continue;
+
+                const longBase = hist[i - 1] <= 0 && hist[i] > 0;
+                const shortBase = hist[i - 1] >= 0 && hist[i] < 0;
 
                 const magOK = Math.abs(hist[i]) >= atrArr[i] * 0.10;
                 const trendLongOK = closes[i] > ema200[i];
